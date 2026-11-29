@@ -182,7 +182,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  max-width: 680px;
+  max-width: 850px;
 }
 
 .financePill {
@@ -216,7 +216,6 @@
   line-height: 1.6;
   color: #6b7280;
   margin: 0 0 2rem 0;
-  max-width: 520px;
 }
 
 .financeCtaWrap {
