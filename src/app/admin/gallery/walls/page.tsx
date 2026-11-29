@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import commonStyles from "@/components/admin/AdminCommon.module.css";
-import { resolveGalleryWallFrames, WALL_SLOTS } from "@/components/gallery-page/galleryWallFrames";
+import { CIRCULAR_FRAME_SLOTS, resolveGalleryWallFrames } from "@/components/gallery-page/galleryWallFrames";
 import { canAccessMedia, getAuthenticatedUser } from "@/lib/auth";
 import { getLiveGalleryFolders } from "@/lib/data-fetchers";
 import { prisma } from "@/lib/prisma";
@@ -13,7 +13,7 @@ async function saveWallImage(slotId: string, image: { src: string; alt: string }
 
   const user = await getAuthenticatedUser();
   if (!user || !canAccessMedia(user.role)) return { error: "Media access is required." };
-  if (!WALL_SLOTS.some((slot) => slot.id === slotId)) return { error: "Unknown wall frame." };
+  if (!CIRCULAR_FRAME_SLOTS.some((slot) => slot.id === slotId)) return { error: "Unknown wall frame." };
 
   try {
     if (image === null) {
@@ -72,8 +72,21 @@ export default async function AdminGalleryWallsPage() {
   return (
     <div>
       <div className={commonStyles.cardHeader}>
-        <h1 className={commonStyles.cardTitle}>3D Wall Images</h1>
-        <Link href="/admin/gallery" className={commonStyles.btnSecondary}>Back to Gallery</Link>
+        <div>
+          <h1 className={commonStyles.cardTitle}>Main Exhibition Wall Images</h1>
+          <p className={commonStyles.cardSubtitle}>
+            Manage the 7 protected frames on the Main Exhibition wall. Categorized walls are managed under 3D Categories.
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+          <Link href="/admin/gallery/categories" className={commonStyles.btnSky}>
+            Manage 3D Categories
+          </Link>
+          <Link href="/gallery" target="_blank" className={commonStyles.btnSecondary}>
+            View 3D Gallery ↗
+          </Link>
+          <Link href="/admin/gallery" className={commonStyles.btnSecondary}>Back to Gallery</Link>
+        </div>
       </div>
       {wallData.status === "ready" ? (
         <GalleryWallEditor

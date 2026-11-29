@@ -6,6 +6,7 @@ import { GALLERY_PALETTE } from "./constants";
 
 interface GalleryPlantsProps {
   isMobile: boolean;
+  azimuths?: number[];
 }
 
 /**
@@ -39,7 +40,8 @@ const PLANT_AZIMUTHS = [-0.76, 0.76, -1.58, -2.8, 1.98];
  * 5 tall architectural Areca/Kentia palms in fluted dark-bronze planters
  * positioned at key bay transitions using instanced stems and fronds.
  */
-export function GalleryPlants({ isMobile }: GalleryPlantsProps) {
+export function GalleryPlants({ isMobile, azimuths }: GalleryPlantsProps) {
+  const activeAzimuths = azimuths && azimuths.length > 0 ? azimuths : PLANT_AZIMUTHS;
   const potRef = useRef<THREE.InstancedMesh>(null);
   const rimRef = useRef<THREE.InstancedMesh>(null);
   const soilRef = useRef<THREE.InstancedMesh>(null);
@@ -69,7 +71,7 @@ export function GalleryPlants({ isMobile }: GalleryPlantsProps) {
     let stemIdx = 0;
     let frondIdx = 0;
 
-    PLANT_AZIMUTHS.forEach((phi, plantIdx) => {
+    activeAzimuths.forEach((phi, plantIdx) => {
       const px = Math.sin(phi) * r;
       const pz = -Math.cos(phi) * r;
 
@@ -124,9 +126,9 @@ export function GalleryPlants({ isMobile }: GalleryPlantsProps) {
     soil.instanceMatrix.needsUpdate = true;
     stem.instanceMatrix.needsUpdate = true;
     frond.instanceMatrix.needsUpdate = true;
-  }, [frondsPerPlant]);
+  }, [frondsPerPlant, activeAzimuths]);
 
-  const plantCount = PLANT_AZIMUTHS.length;
+  const plantCount = activeAzimuths.length;
 
   return (
     <group>

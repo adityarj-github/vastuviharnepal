@@ -8,6 +8,7 @@ import type { GalleryTextureSet } from "./textures";
 interface GalleryRoomProps {
   textures: GalleryTextureSet | null;
   isMobile: boolean;
+  pierAnglesPhi?: number[];
 }
 
 /**
@@ -70,7 +71,7 @@ function createSlatBacklightTexture(): THREE.CanvasTexture {
  * raised limestone pilasters, instanced walnut slat dividers, bronze strips,
  * and warm architectural LED cove lighting.
  */
-export function GalleryRoom({ textures, isMobile }: GalleryRoomProps) {
+export function GalleryRoom({ textures, isMobile, pierAnglesPhi }: GalleryRoomProps) {
   const segments = isMobile ? 64 : 96;
   const slatMeshRef = useRef<THREE.InstancedMesh>(null);
   const slatGlowMeshRef = useRef<THREE.InstancedMesh>(null);
@@ -128,19 +129,28 @@ export function GalleryRoom({ textures, isMobile }: GalleryRoomProps) {
   }, [segments]);
 
   // 3. Recessed exhibition bay headers/footers & raised architectural pilasters
-  // 5 divider piers around the 360° circle (creating 5 exhibition zones)
+  // Convert phi (0 = -Z, +clockwise) to ExtrudeGeometry XY angle (theta = PI/2 - phi)
   const pierAngles = useMemo(() => {
-    // Place piers between the 5 exhibition zones; center zone spans roughly -38° to +38° around -Z (angle = PI/2 in XY -> -Z after rotateX)
-    // Note: After rotateX(-PI/2), angle theta in XY maps to (R*cos(theta), 0, -R*sin(theta)).
-    // So -Z (front center) is theta = +PI/2.
+    if (pierAnglesPhi && pierAnglesPhi.length > 0) {
+      // Deduplicate wrapping angles (e.g., 0.60 and 2*PI - 0.60 are distinct, but 2*PI - 0.60 vs -0.60 are same)
+      const unique: number[] = [];
+      for (const phi of pierAnglesPhi) {
+        const theta = Math.PI * 0.5 - phi;
+        const already = unique.some(
+          (u) => Math.abs(Math.atan2(Math.sin(u - theta), Math.cos(u - theta))) < 0.05
+        );
+        if (!already) unique.push(theta);
+      }
+      return unique;
+    }
     return [
-      Math.PI * 0.5 - 0.68, // Right of Main Achievement
-      Math.PI * 0.5 + 0.68, // Left of Main Achievement (near Title Plaque)
-      Math.PI * 0.5 + 1.52, // Between Title/Awards and Events
-      Math.PI * 0.5 + 2.76, // Between Events and Sports/Community
-      Math.PI * 0.5 - 1.92, // Between Media/Press and Community
+      Math.PI * 0.5 - 0.68,
+      Math.PI * 0.5 + 0.68,
+      Math.PI * 0.5 + 1.52,
+      Math.PI * 0.5 + 2.76,
+      Math.PI * 0.5 - 1.92,
     ];
-  }, []);
+  }, [pierAnglesPhi]);
 
   const pierGeometries = useMemo(() => {
     const halfSpan = 0.085;
