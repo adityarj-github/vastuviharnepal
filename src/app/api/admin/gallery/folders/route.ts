@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getAuthenticatedUser, canAccessMedia } from "@/lib/auth";
+import { normalizeHeroImages } from "@/lib/galleryHero";
 
 export async function GET() {
   const user = await getAuthenticatedUser();
@@ -13,8 +15,11 @@ export async function GET() {
       images: {
         orderBy: { order: "asc" },
       },
+      heroImages: {
+        orderBy: { order: "asc" },
+      },
       _count: {
-        select: { images: true },
+        select: { images: true, heroImages: true },
       },
     },
     orderBy: { order: "asc" },
@@ -30,13 +35,18 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { title, slug, category, description, coverImage } = await request.json();
+    const { title, slug, category, description, coverImage, heroImages } = await request.json();
 
     if (!title || !category || !coverImage) {
       return NextResponse.json(
         { error: "Title, category, and cover image are required." },
         { status: 400 }
       );
+    }
+
+    const heroResult = normalizeHeroImages(heroImages, String(title).trim());
+    if ("error" in heroResult) {
+      return NextResponse.json({ error: heroResult.error }, { status: 400 });
     }
 
     const cleanSlug =
@@ -66,8 +76,30 @@ export async function POST(request: Request) {
         description: description?.trim() || "",
         coverImage: coverImage.trim(),
         order: nextOrder,
+        ...(heroResult.images.length > 0
+          ? {
+              heroImages: {
+                create: heroResult.images.map((img, idx) => ({
+                  src: img.src,
+                  alt: img.alt,
+                  order: idx,
+                })),
+              },
+            }
+          : {}),
+      },
+      include: {
+        images: { orderBy: { order: "asc" } },
+        heroImages: { orderBy: { order: "asc" } },
       },
     });
+
+    try {
+      revalidatePath("/gallery");
+      revalidatePath(`/gallery/${folder.slug}`);
+    } catch {
+      // ignore revalidation errors in non-Next runtime
+    }
 
     return NextResponse.json({ success: true, folder }, { status: 201 });
   } catch (error) {

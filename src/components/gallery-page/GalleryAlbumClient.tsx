@@ -9,15 +9,20 @@ import { CollectionLightbox } from "./CollectionLightbox";
 import styles from "./GalleryAlbumClient.module.css";
 
 interface GalleryAlbumClientProps {
-  folder: GalleryFolder & { recentImages?: GalleryImage[] };
+  folder: GalleryFolder & { heroImages?: GalleryImage[] };
   otherFolders: GalleryFolder[];
+}
+
+interface LightboxState {
+  images: GalleryImage[];
+  index: number;
 }
 
 export function GalleryAlbumClient({
   folder,
   otherFolders,
 }: GalleryAlbumClientProps) {
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [lightbox, setLightbox] = useState<LightboxState | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -27,34 +32,55 @@ export function GalleryAlbumClient({
 
   const images = folder.images;
   const heroImages =
-    folder.recentImages && folder.recentImages.length > 0
-      ? folder.recentImages
+    folder.heroImages && folder.heroImages.length > 0
+      ? folder.heroImages
       : images.slice(0, 5);
 
   const openHeroPhoto = useCallback(
     (photo: GalleryImage) => {
-      const idx = images.findIndex((img) => img.src === photo.src);
-      setLightboxIndex(idx >= 0 ? idx : 0);
+      const heroSrcs = new Set(heroImages.map((img) => img.src));
+      const collectionPool = [
+        ...heroImages,
+        ...images.filter((img) => !heroSrcs.has(img.src)),
+      ];
+      const idx = collectionPool.findIndex((img) => img.src === photo.src);
+      setLightbox({
+        images: collectionPool,
+        index: idx >= 0 ? idx : 0,
+      });
+    },
+    [heroImages, images]
+  );
+
+  const openGridPhoto = useCallback(
+    (index: number) => {
+      setLightbox({ images, index });
     },
     [images]
   );
 
   const showNext = useCallback(() => {
-    if (lightboxIndex === null || images.length === 0) return;
-    setLightboxIndex((prev) =>
-      prev === null ? null : (prev + 1) % images.length
-    );
-  }, [lightboxIndex, images.length]);
+    setLightbox((prev) => {
+      if (!prev || prev.images.length === 0) return null;
+      return {
+        ...prev,
+        index: (prev.index + 1) % prev.images.length,
+      };
+    });
+  }, []);
 
   const showPrev = useCallback(() => {
-    if (lightboxIndex === null || images.length === 0) return;
-    setLightboxIndex((prev) =>
-      prev === null ? null : (prev - 1 + images.length) % images.length
-    );
-  }, [lightboxIndex, images.length]);
+    setLightbox((prev) => {
+      if (!prev || prev.images.length === 0) return null;
+      return {
+        ...prev,
+        index: (prev.index - 1 + prev.images.length) % prev.images.length,
+      };
+    });
+  }, []);
 
   const closeLightbox = useCallback(() => {
-    setLightboxIndex(null);
+    setLightbox(null);
   }, []);
 
   return (
@@ -105,14 +131,14 @@ export function GalleryAlbumClient({
                 key={`${img.src}-${idx}`}
                 className={`${styles.photoCard} ${styles.revealCard}`}
                 style={{ transitionDelay: `${80 + (idx % 6) * 60}ms` }}
-                onClick={() => setLightboxIndex(idx)}
+                onClick={() => openGridPhoto(idx)}
                 role="button"
                 tabIndex={0}
                 aria-label={`View photo ${idx + 1} enlarged`}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    setLightboxIndex(idx);
+                    openGridPhoto(idx);
                   }
                 }}
               >
@@ -152,8 +178,8 @@ export function GalleryAlbumClient({
 
           {/* Lightbox Modal (shared between hero wall & photo grid) */}
           <CollectionLightbox
-            images={images}
-            activeIndex={lightboxIndex}
+            images={lightbox?.images ?? images}
+            activeIndex={lightbox ? lightbox.index : null}
             onClose={closeLightbox}
             onPrev={showPrev}
             onNext={showNext}
