@@ -1,34 +1,63 @@
-import type { LucideIcon } from "lucide-react";
-import {
-  Baby,
-  Compass,
-  Droplets,
-  Fence,
-  Flower2,
-  ShieldCheck,
-  ShoppingBag,
-  Trees,
-  Users,
-  Waves,
-  Zap,
-} from "lucide-react";
-
 export interface AmenityItem {
   id: string;
   name: string;
-  icon: LucideIcon;
+  iconSrc: string;
 }
 
 export const amenitiesData: AmenityItem[] = [
-  { id: "24-hours-security", name: "24 Hours Security", icon: ShieldCheck },
-  { id: "kids-play-area", name: "Kids Play Area", icon: Baby },
-  { id: "meditation-center", name: "Meditation Center", icon: Flower2 },
-  { id: "multipurpose-hall", name: "Multipurpose Hall", icon: Users },
-  { id: "shopping-complex", name: "Shopping Complex", icon: ShoppingBag },
-  { id: "swimming-pool", name: "Swimming Pool", icon: Waves },
-  { id: "vastu-shastra", name: "Vastu Shastra", icon: Compass },
-  { id: "water-supply", name: "Water Supply", icon: Droplets },
-  { id: "landscaped-gardens", name: "Landscaped Gardens", icon: Trees },
-  { id: "gated-community", name: "Gated Community", icon: Fence },
-  { id: "generator-supply", name: "Generator Supply", icon: Zap },
+  {
+    id: "24-hours-security",
+    name: "24 Hours Security",
+    iconSrc: "/amenities/icons/24-hours-security.svg",
+  },
+  {
+    id: "kids-play-area",
+    name: "Kids Play Area",
+    iconSrc: "/amenities/icons/kids-play-area.svg",
+  },
+  {
+    id: "meditation-center",
+    name: "Meditation Center",
+    iconSrc: "/amenities/icons/meditation-center.svg",
+  },
+  {
+    id: "multipurpose-hall",
+    name: "Multipurpose Hall",
+    iconSrc: "/amenities/icons/multipurpose-hall.svg",
+  },
+  {
+    id: "shopping-complex",
+    name: "Shopping Complex",
+    iconSrc: "/amenities/icons/shopping-complex.svg",
+  },
+  {
+    id: "swimming-pool",
+    name: "Swimming Pool",
+    iconSrc: "/amenities/icons/swimming-pool.svg",
+  },
+  {
+    id: "vastu-shastra",
+    name: "Vastu Shastra",
+    iconSrc: "/amenities/icons/vastu-shastra.svg",
+  },
+  {
+    id: "water-supply",
+    name: "Water Supply",
+    iconSrc: "/amenities/icons/water-supply.svg",
+  },
+  {
+    id: "landscaped-gardens",
+    name: "Landscaped Gardens",
+    iconSrc: "/amenities/icons/landscaped-gardens.svg",
+  },
+  {
+    id: "gated-community",
+    name: "Gated Community",
+    iconSrc: "/amenities/icons/gated-community.svg",
+  },
+  {
+    id: "generator-supply",
+    name: "Generator Supply",
+    iconSrc: "/amenities/icons/generator-supply.svg",
+  },
 ];

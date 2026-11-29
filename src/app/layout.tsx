@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import { aboutData } from "@/data/about";
 import "./globals.css";
@@ -33,6 +34,13 @@ const switzer = localFont({
   display: "swap",
 });
 
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://vastuviharnepal.netlify.app"),
   title: `${aboutData.brandName} | ${aboutData.heading}`,
@@ -49,7 +57,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${involve.variable} ${switzer.variable}`}>
+    <html lang="en" className={`${involve.variable} ${switzer.variable} ${inter.variable}`}>
       <body>
         <Header />
         {children}

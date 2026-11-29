@@ -8,14 +8,22 @@ import styles from "./AmenitiesMarquee.module.css";
 export function AmenitiesMarquee() {
   const marqueeItems: LogoMarqueeItem[] = useMemo(
     () =>
-      amenitiesData.map((item) => {
-        const Icon = item.icon;
-        return {
-          id: item.id,
-          label: item.name,
-          icon: <Icon className={styles.icon} size={20} strokeWidth={1.75} />,
-        };
-      }),
+      amenitiesData.map((item) => ({
+        id: item.id,
+        label: item.name,
+        icon: (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={item.iconSrc}
+            alt=""
+            width={22}
+            height={22}
+            className={styles.icon}
+            loading="eager"
+            decoding="async"
+          />
+        ),
+      })),
     []
   );
 
