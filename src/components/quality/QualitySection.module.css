@@ -58,13 +58,15 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
+  row-gap: 0;
   margin-top: clamp(3rem, 8vw, 7.5rem);
 }
 
 .card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0.75rem;
   min-width: 0;
   padding: clamp(1.15rem, 2.3vw, 2.35rem);
   border-inline-start: 1px solid var(--quality-line);
@@ -75,18 +77,18 @@
 }
 
 .cardBody {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.6rem;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0.75rem;
+  align-content: start;
 }
 
 .drawing {
   display: block;
   width: clamp(4.2rem, 6.2vw, 5.75rem);
   height: auto;
-  margin-bottom: clamp(0.95rem, 2vw, 1.65rem);
+  margin-bottom: clamp(0.35rem, 1vw, 0.9rem);
   fill: none;
   stroke: currentColor;
   stroke-width: 1.1;
@@ -95,6 +97,7 @@
 }
 
 .card h3 {
+  align-self: start;
   font-size: clamp(1.1rem, 1.8vw, 1.52rem);
   line-height: 1.14;
   letter-spacing: -0.028em;
@@ -102,6 +105,7 @@
 }
 
 .card p {
+  align-self: start;
   max-width: 36ch;
   font-size: 0.93rem;
   line-height: 1.52;

@@ -45,6 +45,18 @@ export const qualitySectionData = {
       "shortTitle": "Reinforced Concrete Shear Walls",
       "summary": "Shear walls are vertical reinforced concrete elements that resist lateral loads. They work alongside the concrete framework, foundation and seismic bands to help stabilize the building.",
       "shortSummary": "Reinforced walls help handle lateral forces."
+    },
+    {
+      "id": "moisture-waterproofing",
+      "shortTitle": "Multi-Layer Waterproofing",
+      "summary": "Protective membranes, sloped drainage detailing and damp-proof courses shield roofs, foundations and wet areas from monsoon moisture and seepage.",
+      "shortSummary": "Protective membranes and damp-proof courses guard against monsoon moisture."
+    },
+    {
+      "id": "material-testing",
+      "shortTitle": "Batch-Tested Materials",
+      "summary": "Every batch of concrete, reinforcement steel and aggregate undergoes strength and slump checks before pouring to ensure consistent structural performance.",
+      "shortSummary": "Concrete and steel batches are tested for strength before every pour."
     }
   ]
 };
