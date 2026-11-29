@@ -24,7 +24,10 @@ export async function GET(_request: Request, { params }: RouteParams) {
 
   const file = await readFile(key);
   if (!file) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: "Not found" }, {
+      status: 404,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
   const headers: Record<string, string> = {

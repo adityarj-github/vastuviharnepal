@@ -229,74 +229,16 @@
   color: #ffffff;
 }
 
-/* =========================================
-   Bottom Advisory Card (Matches PageHero & Footer Outer Margin)
-   ========================================= */
 .bottomCtaWrapper {
-  background-color: var(--color-bg);
-  padding: 0 var(--page-margin) clamp(3.5rem, 6vw, 5.5rem);
+  padding-inline: clamp(1.75rem, 4vw, 4.5rem);
+  padding-block-end: clamp(3.5rem, 6vw, 5.5rem);
 }
 
-.bottomCtaCard {
-  background-color: #011c5b;
-  border-radius: var(--radius-card, 32px);
-  background-image: url("/brand-bg.webp");
-  background-size: cover;
-  background-position: center;
-  color: #ffffff;
-  padding: clamp(2.5rem, 5vw, 4.5rem) var(--container-pad);
-  position: relative;
-  overflow: hidden;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.bottomCtaCard::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(1, 28, 91, 0.86);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.bottomCtaInner {
-  position: relative;
-  z-index: 2;
-  max-width: 640px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-}
-
-.ctaEyebrow {
-  font-family: var(--font-switzer), sans-serif;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #55d0ff;
-}
-
-.ctaHeading {
-  font-family: var(--font-involve), sans-serif;
-  font-size: clamp(1.8rem, 3.5vw, 2.75rem);
-  font-weight: 700;
-  line-height: 1.15;
-  color: #ffffff;
-}
-
-.ctaDesc {
-  font-family: var(--font-switzer), sans-serif;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.82);
+@media (max-width: 768px) {
+  .bottomCtaWrapper {
+    padding-inline: clamp(1.25rem, 5.5vw, 2.25rem);
+    padding-block-end: clamp(2.5rem, 7vw, 4.5rem);
+  }
 }
 
 /* =========================================

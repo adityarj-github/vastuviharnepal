@@ -2,6 +2,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 /**
  * File storage for uploads (blog/gallery images, resumes).
+ * Blog uploads prefer the BLOG_UPLOADS R2 bucket when configured.
  *
  * - On Cloudflare Workers: stored in the Workers KV namespace bound as `UPLOADS`
  *   (max 25 MB per value; uploads are capped at 10 MB by the routes).
@@ -70,10 +71,22 @@ interface UploadsKV {
   ): Promise<{ value: ReadableStream | null; metadata: UploadMetadata | null }>;
 }
 
-/** Thrown on Cloudflare when the `UPLOADS` KV binding isn't configured. */
+interface BlogUploadsBucket {
+  put(key: string, value: ArrayBuffer): Promise<unknown>;
+  get(key: string): Promise<{ body: ReadableStream; size: number } | null>;
+}
+
+interface UploadBindings {
+  BLOG_UPLOADS?: BlogUploadsBucket;
+  UPLOADS?: UploadsKV;
+}
+
+/** Thrown on Cloudflare when the required storage binding is missing. */
 export class StorageNotConfiguredError extends Error {
-  constructor() {
-    super("File storage is not configured (missing UPLOADS KV binding).");
+  constructor(folder: UploadFolder) {
+    super(folder === "blogs"
+      ? "Blog image storage is unavailable. Bind an R2 bucket as BLOG_UPLOADS or a KV namespace as UPLOADS."
+      : "File storage is unavailable. Bind a KV namespace as UPLOADS.");
     this.name = "StorageNotConfiguredError";
   }
 }
@@ -83,12 +96,11 @@ function isWorkersRuntime(): boolean {
   return typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
 }
 
-function getStore(): UploadsKV | null {
+function getUploadBindings(): UploadBindings | null {
   try {
-    const env = getCloudflareContext().env as unknown as { UPLOADS?: UploadsKV };
-    return env.UPLOADS ?? null;
+    return getCloudflareContext().env as unknown as UploadBindings;
   } catch {
-    return null; // not running inside a Cloudflare context
+    return null;
   }
 }
 
@@ -102,13 +114,15 @@ export async function storeFile(folder: UploadFolder, file: File): Promise<strin
   const key = `${folder}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}-${base}${ext}`;
   const bytes = await file.arrayBuffer();
 
-  const store = getStore();
-  if (store) {
-    await store.put(key, bytes, {
+  const bindings = getUploadBindings();
+  if (folder === "blogs" && bindings?.BLOG_UPLOADS) {
+    await bindings.BLOG_UPLOADS.put(key, bytes);
+  } else if (bindings?.UPLOADS) {
+    await bindings.UPLOADS.put(key, bytes, {
       metadata: { size: bytes.byteLength, originalName: file.name.slice(0, 200) },
     });
-  } else if (isWorkersRuntime()) {
-    throw new StorageNotConfiguredError();
+  } else if (bindings || isWorkersRuntime()) {
+    throw new StorageNotConfiguredError(folder);
   } else {
     const { mkdir, writeFile } = await import("node:fs/promises");
     const path = await import("node:path");
@@ -124,13 +138,18 @@ export async function storeFile(folder: UploadFolder, file: File): Promise<strin
 export async function readFile(
   key: string
 ): Promise<{ body: ReadableStream | Uint8Array; size: number | null } | null> {
-  const store = getStore();
-  if (store) {
-    const { value, metadata } = await store.getWithMetadata(key, { type: "stream" });
+  const bindings = getUploadBindings();
+  if (key.startsWith("blogs/") && bindings?.BLOG_UPLOADS) {
+    const object = await bindings.BLOG_UPLOADS.get(key);
+    if (object) return { body: object.body, size: object.size };
+  }
+
+  if (bindings?.UPLOADS) {
+    const { value, metadata } = await bindings.UPLOADS.getWithMetadata(key, { type: "stream" });
     if (!value) return null;
     return { body: value, size: metadata?.size ?? null };
   }
-  if (isWorkersRuntime()) return null;
+  if (bindings || isWorkersRuntime()) return null;
 
   try {
     const { readFile: fsReadFile } = await import("node:fs/promises");

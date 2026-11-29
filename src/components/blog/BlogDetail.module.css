@@ -212,6 +212,25 @@
   color: rgba(1, 28, 91, 0.84);
 }
 
+.inlineFigure {
+  margin: 0;
+}
+
+.inlineFigure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 65vh;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.inlineFigure figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: rgb(1 28 91 / 70%);
+}
+
 .quoteBlock {
   border-left: 3px solid var(--color-primary);
   background-color: rgba(8, 170, 236, 0.05);

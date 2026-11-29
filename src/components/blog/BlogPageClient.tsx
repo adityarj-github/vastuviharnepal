@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { BlogImage } from "@/components/blog/BlogImage";
 import Link from "next/link";
-import { ActionButton } from "@/components/buttons";
+import { NavyCtaCard } from "@/components/common/NavyCtaCard";
 import type { BlogPost } from "@/data/blog";
 import styles from "./BlogPage.module.css";
 
@@ -73,7 +73,7 @@ export function BlogPageClient({ allPosts, categories }: BlogPageClientProps) {
                 >
                   <div className={styles.imageWrap}>
                     <span className={styles.badge}>{post.category}</span>
-                    <Image
+                    <BlogImage
                       src={post.coverImage}
                       alt={post.coverImageAlt}
                       fill
@@ -113,19 +113,15 @@ export function BlogPageClient({ allPosts, categories }: BlogPageClientProps) {
         </div>
       </section>
 
-      {/* Bottom Advisory Banner with Outer Margin (Matches PageHero & Footer) */}
-      <div className={styles.bottomCtaWrapper}>
-        <section className={styles.bottomCtaCard} aria-label="Consultation callout">
-          <div className={styles.bottomCtaInner}>
-            <span className={styles.ctaEyebrow}>Have Questions About Home Construction?</span>
-            <h2 className={styles.ctaHeading}>Experience Monolithic Living Firsthand</h2>
-            <p className={styles.ctaDesc}>
-              Book a guided private site tour at our Birtamode or Birgunj township developments, or speak directly with our structural engineering advisors.
-            </p>
-            <ActionButton text="Schedule a Site Visit" href="/contact/site" />
-          </div>
-        </section>
-      </div>
+      <section className={styles.bottomCtaWrapper} aria-labelledby="blog-consultation-heading">
+        <NavyCtaCard
+          titleId="blog-consultation-heading"
+          eyebrow="Have Questions About Home Construction?"
+          title="Experience Monolithic Living Firsthand"
+          description="Book a guided private site tour at our Birtamode or Birgunj township developments, or speak directly with our structural engineering advisors."
+          primary={{ label: "Schedule a Site Visit", href: "/contact/site" }}
+        />
+      </section>
     </div>
   );
 }

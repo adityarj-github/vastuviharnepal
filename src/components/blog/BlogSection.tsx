@@ -1,7 +1,7 @@
-import { getRecentPosts } from "@/data/blog";
+import { getHomeBlogPosts } from "@/lib/data-fetchers";
 import { BlogSectionClient } from "./BlogSectionClient";
 
-export function BlogSection() {
-  const posts = getRecentPosts(3);
+export async function BlogSection() {
+  const posts = await getHomeBlogPosts();
   return <BlogSectionClient posts={posts} />;
 }

@@ -57,6 +57,15 @@ export async function POST(request: Request) {
       ? (requestedFolder as UploadFolder)
       : "blogs";
 
+    if (safeFolder === "blogs") {
+      if (!canAccessMedia(user.role)) {
+        return NextResponse.json({ error: "Media team access is required for blog uploads." }, { status: 403 });
+      }
+      if (ext === ".pdf") {
+        return NextResponse.json({ error: "Choose a JPG, PNG, WebP, or GIF image." }, { status: 400 });
+      }
+    }
+
     const publicUrl = await storeFile(safeFolder, file);
 
     return NextResponse.json({
@@ -69,7 +78,7 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof StorageNotConfiguredError) {
       return NextResponse.json(
-        { error: "File uploads are temporarily unavailable: file storage is not configured yet." },
+        { error: error.message },
         { status: 503 }
       );
     }

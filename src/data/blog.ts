@@ -9,6 +9,7 @@ export interface BlogContentSection {
   paragraphs: string[];
   bulletPoints?: string[];
   quote?: string;
+  image?: { src: string; alt: string; caption?: string };
 }
 
 export interface BlogPost {
@@ -27,6 +28,10 @@ export interface BlogPost {
   keyTakeaways: string[];
   sections: BlogContentSection[];
 }
+
+export type BlogPreview = Pick<BlogPost,
+  "id" | "slug" | "title" | "publishedDate" | "coverImage" | "coverImageAlt"
+> & { category: string };
 
 export const blogPosts: BlogPost[] = [
   {

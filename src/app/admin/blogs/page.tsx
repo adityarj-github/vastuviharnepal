@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, useRef, type ChangeEvent } from "react";
-import Image from "next/image";
+import { BlogImage } from "@/components/blog/BlogImage";
 import Link from "next/link";
+import { compressImageToWebP } from "@/lib/clientImageCompress";
 import commonStyles from "@/components/admin/AdminCommon.module.css";
 
 interface BlogSectionItem {
@@ -49,6 +50,22 @@ const CATEGORIES = [
   "Sustainability",
 ];
 
+const BLOG_IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/gif";
+
+async function uploadBlogImage(file: File): Promise<string> {
+  const image = file.type === "image/gif" ? file : await compressImageToWebP(file);
+  const body = new FormData();
+  body.set("file", image);
+  body.set("folder", "blogs");
+
+  const response = await fetch("/api/admin/upload", { method: "POST", body });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || typeof result?.url !== "string") {
+    throw new Error(result?.error || `Image upload failed (${response.status}).`);
+  }
+  return result.url;
+}
+
 export default function AdminBlogsPage() {
   const [blogs, setBlogs] = useState<BlogPostItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -80,6 +97,12 @@ export default function AdminBlogsPage() {
   const [metaKeywords, setMetaKeywords] = useState("");
 
   const coverFileInputRef = useRef<HTMLInputElement>(null);
+  const uploadBusy = useRef(false);
+  const isUploading = uploadingCover || uploadingSectionIdx !== null;
+
+  const closeEditor = () => {
+    if (!uploadBusy.current && !isSaving) setIsEditorOpen(false);
+  };
 
   const loadBlogs = async () => {
     try {
@@ -168,72 +191,39 @@ export default function AdminBlogsPage() {
     setIsEditorOpen(true);
   };
 
-  // Upload Cover Image Handler
-  const handleUploadCover = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const handleUploadCover = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    if (!file || uploadBusy.current || isSaving) return;
+    event.currentTarget.value = "";
+    uploadBusy.current = true;
     setUploadingCover(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("folder", "blogs");
-
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        setCoverImage(data.url);
-        if (!coverImageAlt) setCoverImageAlt(file.name.replace(/\.[^/.]+$/, ""));
-      } else {
-        alert("Failed to upload image. Please check file format.");
-      }
-    } catch (err) {
-      console.error("Cover upload error", err);
+      setCoverImage(await uploadBlogImage(file));
+      setCoverImageAlt(current => current || file.name.replace(/\.[^.]+$/, ""));
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Cover image upload failed.");
     } finally {
+      uploadBusy.current = false;
       setUploadingCover(false);
     }
   };
 
-  // Upload Section Middle Image Handler
-  const handleUploadSectionImage = async (e: ChangeEvent<HTMLInputElement>, sectionIdx: number) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const handleUploadSectionImage = async (event: ChangeEvent<HTMLInputElement>, sectionIdx: number) => {
+    const file = event.currentTarget.files?.[0];
+    if (!file || uploadBusy.current || isSaving) return;
+    event.currentTarget.value = "";
+    uploadBusy.current = true;
     setUploadingSectionIdx(sectionIdx);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("folder", "blogs");
-
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        setSections((prev) =>
-          prev.map((sec, idx) =>
-            idx === sectionIdx
-              ? {
-                  ...sec,
-                  image: {
-                    src: data.url,
-                    alt: file.name.replace(/\.[^/.]+$/, ""),
-                    caption: "Illustration from Vastu Vihar Nepal",
-                  },
-                }
-              : sec
-          )
-        );
-      }
-    } catch (err) {
-      console.error("Section image upload error", err);
+      const src = await uploadBlogImage(file);
+      setSections(current => current.map((section, index) => index === sectionIdx ? {
+        ...section,
+        image: { src, alt: file.name.replace(/\.[^.]+$/, "") },
+      } : section));
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Inline image upload failed.");
     } finally {
+      uploadBusy.current = false;
       setUploadingSectionIdx(null);
     }
   };
@@ -249,6 +239,7 @@ export default function AdminBlogsPage() {
   };
 
   const handleRemoveSection = (idx: number) => {
+    if (uploadBusy.current) return;
     setSections((prev) => prev.filter((_, i) => i !== idx));
   };
 
@@ -291,6 +282,7 @@ export default function AdminBlogsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploadBusy.current || isSaving) return;
     if (!title.trim() || !coverImage.trim()) {
       alert("Please provide an article title and cover image.");
       return;
@@ -352,6 +344,7 @@ export default function AdminBlogsPage() {
       }
     } catch (err) {
       console.error("Save blog error", err);
+      alert("Could not save the article. Please try again.");
     } finally {
       setIsSaving(false);
     }
@@ -411,7 +404,7 @@ export default function AdminBlogsPage() {
                   <tr key={post.id}>
                     <td>
                       <div style={{ position: "relative", width: "72px", height: "48px", borderRadius: "8px", overflow: "hidden", background: "#e2e8f0" }}>
-                        <Image
+                        <BlogImage
                           src={post.coverImage}
                           alt={post.coverImageAlt || post.title}
                           fill
@@ -501,7 +494,7 @@ export default function AdminBlogsPage() {
 
       {/* Full-Featured Blogger & Article Editor Modal */}
       {isEditorOpen && (
-        <div className={commonStyles.modalBackdrop} onClick={() => setIsEditorOpen(false)}>
+        <div className={commonStyles.modalBackdrop} onClick={closeEditor}>
           <div
             className={`${commonStyles.modal} ${commonStyles.modalLarge}`}
             style={{ maxWidth: "960px", maxHeight: "94vh" }}
@@ -516,7 +509,7 @@ export default function AdminBlogsPage() {
                   Complete article details, SEO meta tags, and inline middle content images.
                 </p>
               </div>
-              <button type="button" className={commonStyles.closeBtn} onClick={() => setIsEditorOpen(false)}>
+              <button type="button" className={commonStyles.closeBtn} onClick={closeEditor}>
                 ×
               </button>
             </div>
@@ -531,7 +524,7 @@ export default function AdminBlogsPage() {
                 <div style={{ display: "flex", gap: "1.25rem", alignItems: "center", flexWrap: "wrap" }}>
                   {coverImage && (
                     <div style={{ position: "relative", width: "140px", height: "85px", borderRadius: "10px", overflow: "hidden", border: "1px solid rgba(1, 28, 91, 0.1)" }}>
-                      <Image src={coverImage} alt="Cover preview" fill sizes="140px" style={{ objectFit: "cover" }} />
+                      <BlogImage src={coverImage} alt="Cover preview" fill sizes="140px" style={{ objectFit: "cover" }} />
                     </div>
                   )}
 
@@ -549,7 +542,7 @@ export default function AdminBlogsPage() {
                       <button
                         type="button"
                         onClick={() => coverFileInputRef.current?.click()}
-                        disabled={uploadingCover}
+                        disabled={isUploading || isSaving}
                         className={commonStyles.btnSecondary}
                         style={{ whiteSpace: "nowrap" }}
                       >
@@ -558,7 +551,7 @@ export default function AdminBlogsPage() {
                       <input
                         ref={coverFileInputRef}
                         type="file"
-                        accept="image/*"
+                        accept={BLOG_IMAGE_TYPES}
                         style={{ display: "none" }}
                         onChange={handleUploadCover}
                       />
@@ -766,7 +759,7 @@ export default function AdminBlogsPage() {
                         {section.image ? (
                           <div style={{ display: "flex", gap: "1rem", alignItems: "center", marginTop: "0.5rem" }}>
                             <div style={{ position: "relative", width: "100px", height: "65px", borderRadius: "6px", overflow: "hidden" }}>
-                              <Image src={section.image.src} alt={section.image.alt} fill sizes="100px" style={{ objectFit: "cover" }} />
+                              <BlogImage src={section.image.src} alt={section.image.alt} fill sizes="100px" style={{ objectFit: "cover" }} />
                             </div>
                             <div style={{ flex: 1 }}>
                               <div style={{ fontSize: "0.8rem", fontWeight: 600 }}>{section.image.alt}</div>
@@ -786,7 +779,8 @@ export default function AdminBlogsPage() {
                               {uploadingSectionIdx === idx ? "Uploading..." : "📷 Upload Middle Image"}
                               <input
                                 type="file"
-                                accept="image/*"
+                                accept={BLOG_IMAGE_TYPES}
+                                disabled={isUploading || isSaving}
                                 style={{ display: "none" }}
                                 onChange={(e) => handleUploadSectionImage(e, idx)}
                               />
@@ -880,7 +874,7 @@ export default function AdminBlogsPage() {
                 <div style={{ display: "flex", gap: "0.75rem" }}>
                   <button
                     type="button"
-                    onClick={() => setIsEditorOpen(false)}
+                    onClick={closeEditor}
                     className={commonStyles.btnSecondary}
                   >
                     Cancel
@@ -888,7 +882,7 @@ export default function AdminBlogsPage() {
 
                   <button
                     type="submit"
-                    disabled={isSaving}
+                    disabled={isSaving || isUploading}
                     className={commonStyles.btnPrimary}
                   >
                     {isSaving ? "Saving..." : editingPost ? "Save & Update Article" : "Publish Article"}
