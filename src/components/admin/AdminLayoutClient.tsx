@@ -224,10 +224,10 @@ export function AdminLayoutClient({ children }: AdminLayoutClientProps) {
         <div className={styles.sidebarHeader}>
           <Link href="/admin" className={styles.brandWrap}>
             <Image
-              src="/vastu-white.svg"
+              src="/vv-white.png"
               alt="Vastu Vihar Nepal"
-              width={140}
-              height={36}
+              width={1470}
+              height={828}
               className={styles.brandLogo}
               priority
             />

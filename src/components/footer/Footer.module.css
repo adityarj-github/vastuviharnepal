@@ -56,7 +56,7 @@
 
 /* No filter applied on logo */
 .logo {
-  height: clamp(42px, 4.2vw, 58px);
+  height: clamp(52px, 5vw, 72px);
   width: auto;
   object-fit: contain;
 }

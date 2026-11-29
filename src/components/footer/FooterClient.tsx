@@ -153,8 +153,8 @@ export function FooterClient({ data, currentYear }: FooterClientProps) {
             <Image
               src={data.logo}
               alt={data.brandName}
-              width={0}
-              height={0}
+              width={1470}
+              height={828}
               sizes="200px"
               className={styles.logo}
             />

@@ -37,7 +37,7 @@ export interface FooterData {
 
 export const footerData: FooterData = {
   brandName: "Vastu Vihar Nepal",
-  logo: "/vastu-white.svg",
+  logo: "/vv-white.png",
   tagline:
     "Thoughtfully planned bungalow communities and modern residences crafted for families across Nepal.",
   socialLinks: [

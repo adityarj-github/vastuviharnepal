@@ -52,10 +52,10 @@ export default function AdminLoginPage() {
       <div className={styles.card}>
         <div className={styles.logoWrap}>
           <Image
-            src="/vastu-logo-dark.webp"
+            src="/vv-dark.png"
             alt="Vastu Vihar Nepal"
-            width={180}
-            height={50}
+            width={1367}
+            height={838}
             className={styles.logo}
             priority
           />
