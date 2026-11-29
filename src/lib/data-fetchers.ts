@@ -43,12 +43,15 @@ export async function getLiveGalleryFolders(): Promise<GalleryFolder[]> {
  */
 export async function getLiveGalleryFolder(
   slug: string,
-): Promise<(GalleryFolder & { recentImages: GalleryFolder["images"] }) | null> {
+): Promise<(GalleryFolder & { heroImages: GalleryFolder["images"] }) | null> {
   try {
     const dbFolder = await prisma.galleryFolder.findUnique({
       where: { slug },
       include: {
         images: {
+          orderBy: { order: "asc" },
+        },
+        heroImages: {
           orderBy: { order: "asc" },
         },
       },
@@ -60,11 +63,19 @@ export async function getLiveGalleryFolder(
         alt: image.alt,
         caption: image.caption || undefined,
       });
-      const recentImages = dbFolder.images
-        .slice()
-        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.order - a.order)
+
+      const regularImages = dbFolder.images.map(toPhoto);
+      const customHeroImages = dbFolder.heroImages
         .slice(0, 5)
-        .map(toPhoto);
+        .map((img) => ({
+          src: img.src,
+          alt: img.alt,
+        }));
+
+      const heroImages =
+        customHeroImages.length > 0
+          ? customHeroImages
+          : regularImages.slice(0, 5);
 
       return {
         slug: dbFolder.slug,
@@ -72,8 +83,8 @@ export async function getLiveGalleryFolder(
         category: dbFolder.category,
         description: dbFolder.description,
         coverImage: dbFolder.coverImage,
-        images: dbFolder.images.map(toPhoto),
-        recentImages,
+        images: regularImages,
+        heroImages,
       };
     }
   } catch (err) {
@@ -85,7 +96,7 @@ export async function getLiveGalleryFolder(
 
   return {
     ...staticFolder,
-    recentImages: staticFolder.images.slice(-5).reverse(),
+    heroImages: staticFolder.images.slice(0, 5),
   };
 }
 

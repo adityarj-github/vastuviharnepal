@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import commonStyles from "@/components/admin/AdminCommon.module.css";
 import galleryStyles from "@/components/admin/AdminGallery.module.css";
+import { HeroImagesManager, type HeroImageDraft } from "@/components/admin/HeroImagesManager";
 
 
 
@@ -17,6 +18,14 @@ interface GalleryImage {
   order: number;
 }
 
+interface GalleryHeroImage {
+  id: string;
+  folderId: string;
+  src: string;
+  alt: string;
+  order: number;
+}
+
 interface GalleryFolder {
   id: string;
   slug: string;
@@ -26,8 +35,10 @@ interface GalleryFolder {
   coverImage: string;
   order: number;
   images: GalleryImage[];
+  heroImages?: GalleryHeroImage[];
   _count?: {
     images: number;
+    heroImages?: number;
   };
 }
 
@@ -54,14 +65,26 @@ export default function AdminGalleryPage() {
   const [folderCategory, setFolderCategory] = useState(DEFAULT_CATEGORIES[0]);
   const [folderDescription, setFolderDescription] = useState("");
   const [folderCoverImage, setFolderCoverImage] = useState("");
+  const [folderHeroImages, setFolderHeroImages] = useState<HeroImageDraft[]>([]);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [isSavingFolder, setIsSavingFolder] = useState(false);
+
+  // Detail-view Hero Images state
+  const [detailHeroImages, setDetailHeroImages] = useState<HeroImageDraft[]>([]);
+  const [isSavingDetailHero, setIsSavingDetailHero] = useState(false);
 
   // Photos upload state
   const [isUploadingPhotos, setIsUploadingPhotos] = useState(false);
   const [photoCaption, setPhotoCaption] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
+
+  const selectFolderForDetail = (folder: GalleryFolder | null) => {
+    setSelectedFolder(folder);
+    setDetailHeroImages(
+      folder?.heroImages?.map((h) => ({ id: h.id, src: h.src, alt: h.alt })) ?? []
+    );
+  };
 
   const loadFolders = async () => {
     try {
@@ -73,7 +96,7 @@ export default function AdminGalleryPage() {
         // Update selectedFolder if active
         if (selectedFolder) {
           const updated = (data.folders || []).find((f: GalleryFolder) => f.id === selectedFolder.id);
-          if (updated) setSelectedFolder(updated);
+          if (updated) selectFolderForDetail(updated);
         }
       }
     } catch (err) {
@@ -94,6 +117,7 @@ export default function AdminGalleryPage() {
     setFolderCategory(DEFAULT_CATEGORIES[0]);
     setFolderDescription("");
     setFolderCoverImage("/gallery/architecture/hero.jpg");
+    setFolderHeroImages([]);
     setIsFolderModalOpen(true);
   };
 
@@ -104,6 +128,9 @@ export default function AdminGalleryPage() {
     setFolderCategory(folder.category);
     setFolderDescription(folder.description);
     setFolderCoverImage(folder.coverImage);
+    setFolderHeroImages(
+      folder.heroImages?.map((h) => ({ id: h.id, src: h.src, alt: h.alt })) ?? []
+    );
     setIsFolderModalOpen(true);
   };
 
@@ -164,6 +191,7 @@ export default function AdminGalleryPage() {
         category: folderCategory,
         description: folderDescription,
         coverImage: folderCoverImage,
+        heroImages: folderHeroImages.map((h) => ({ src: h.src, alt: h.alt })),
       };
 
       let res;
@@ -214,7 +242,7 @@ export default function AdminGalleryPage() {
       }
 
       if (selectedFolder?.id === folder.id) {
-        setSelectedFolder(null);
+        selectFolderForDetail(null);
       }
       await loadFolders();
     } catch (err) {
@@ -300,6 +328,41 @@ export default function AdminGalleryPage() {
     }
   };
 
+  const handleSaveDetailHeroImages = async () => {
+    if (!selectedFolder) return;
+    try {
+      setIsSavingDetailHero(true);
+      const res = await fetch(`/api/admin/gallery/folders/${selectedFolder.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          heroImages: detailHeroImages.map((h) => ({ src: h.src, alt: h.alt })),
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.error || "Failed to save hero images.");
+        return;
+      }
+      await loadFolders();
+    } catch (err) {
+      console.error("Save hero images error:", err);
+      alert("Failed to save hero images.");
+    } finally {
+      setIsSavingDetailHero(false);
+    }
+  };
+
+  const detailHeroHasUnsavedChanges = (() => {
+    const saved = selectedFolder?.heroImages ?? [];
+    if (saved.length !== detailHeroImages.length) return true;
+    return saved.some(
+      (item, idx) =>
+        item.src !== detailHeroImages[idx]?.src ||
+        item.alt !== detailHeroImages[idx]?.alt
+    );
+  })();
+
   const filteredFolders = folders.filter((f) => {
     if (activeCategory === "all") return true;
     return f.category === activeCategory;
@@ -325,7 +388,7 @@ export default function AdminGalleryPage() {
               <button
                 type="button"
                 className={commonStyles.btnSecondary}
-                onClick={() => setSelectedFolder(null)}
+                onClick={() => selectFolderForDetail(null)}
               >
                 ← Back to Folders
               </button>
@@ -377,6 +440,15 @@ export default function AdminGalleryPage() {
               </button>
             </div>
           </div>
+
+          <HeroImagesManager
+            folderTitle={selectedFolder.title}
+            images={detailHeroImages}
+            onChange={setDetailHeroImages}
+            onSave={handleSaveDetailHeroImages}
+            isSaving={isSavingDetailHero}
+            hasUnsavedChanges={detailHeroHasUnsavedChanges}
+          />
 
           {/* Hidden File Input for Bulk Upload */}
           <input
@@ -541,7 +613,7 @@ export default function AdminGalleryPage() {
                           type="button"
                           className={commonStyles.btnSky}
                           style={{ fontSize: "0.8rem", padding: "0.45rem 0.9rem" }}
-                          onClick={() => setSelectedFolder(folder)}
+                          onClick={() => selectFolderForDetail(folder)}
                         >
                           Manage Photos ({imgCount})
                         </button>
@@ -578,7 +650,7 @@ export default function AdminGalleryPage() {
         <div className={commonStyles.modalBackdrop} onClick={() => setIsFolderModalOpen(false)}>
           <div
             className={commonStyles.modal}
-            style={{ maxWidth: "600px" }}
+            style={{ maxWidth: "740px", maxHeight: "90vh", overflowY: "auto" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className={commonStyles.cardHeader}>
@@ -702,6 +774,13 @@ export default function AdminGalleryPage() {
                   </div>
                 )}
               </div>
+
+              <HeroImagesManager
+                folderTitle={folderTitle}
+                images={folderHeroImages}
+                onChange={setFolderHeroImages}
+                disabled={isSavingFolder}
+              />
 
               <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", marginTop: "1.5rem" }}>
                 <button

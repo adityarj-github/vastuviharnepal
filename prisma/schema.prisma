@@ -110,6 +110,7 @@ model GalleryFolder {
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
   images      GalleryImageItem[]
+  heroImages  GalleryHeroImage[]
 }
 
 model GalleryImageItem {
@@ -122,6 +123,19 @@ model GalleryImageItem {
   order     Int           @default(0)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
+}
+
+model GalleryHeroImage {
+  id        String        @id @default(cuid())
+  folderId  String
+  folder    GalleryFolder @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  src       String
+  alt       String
+  order     Int           @default(0)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([folderId, order])
 }
 
 model CookieConsent {

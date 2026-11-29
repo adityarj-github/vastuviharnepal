@@ -179,7 +179,7 @@ export function CollectionHero({
                         fill
                         priority
                         sizes={
-                          index === 0
+                          count === 1 || index === 2
                             ? "(max-width: 767px) 78vw, 420px"
                             : "(max-width: 767px) 42vw, 320px"
                         }
