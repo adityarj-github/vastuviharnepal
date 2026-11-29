@@ -247,10 +247,9 @@ export function FinancePartners() {
             <div
               className={`${styles.imgCard} ${styles.colOffsetPeak}`}
             >
-              <Image
-                src="/banks/sbi.webp"
-                alt="Nepal SBI Bank logo with Himalayan landscape"
-                fill
+              <Image fill
+                src="/banks/middle.png"
+                alt="Modern commercial bank building with Himalayan landscape"
                 sizes="18vw"
                 className={styles.partnerImg}
               />
@@ -260,8 +259,8 @@ export function FinancePartners() {
               className={`${styles.imgCard} ${styles.colOffsetUp}`}
             >
               <Image
-                src="/banks/nmb.webp"
-                alt="NMB Bank logo with Nepal green landscape"
+                src="/banks/8.webp"
+                alt="Bank logo with Nepal green landscape"
                 fill
                 sizes="18vw"
                 className={styles.partnerImg}
@@ -272,7 +271,7 @@ export function FinancePartners() {
               className={`${styles.imgCard} ${styles.colOffsetDown}`}
             >
               <Image
-                src="/banks/middle.png"
+                src="/banks/9.webp"
                 alt="Modern commercial bank building with Himalayan landscape"
                 fill
                 sizes="18vw"
@@ -311,8 +310,9 @@ export function FinancePartners() {
               className={`${styles.imgCard} ${styles.colOffsetUp}`}
             >
               <Image
-                src="/banks/8.webp"
-                alt=""
+                src="/banks/sbi.webp"
+                alt="Nepal SBI Bank logo with Himalayan landscape"
+
                 fill
                 sizes="20vw"
                 className={styles.partnerImg}
@@ -323,8 +323,9 @@ export function FinancePartners() {
               className={`${styles.imgCard} ${styles.colOffsetDown}`}
             >
               <Image
-                src="/banks/9.webp"
-                alt=""
+                src="/banks/nmb.webp"
+                alt="NMB Bank logo with Nepal green landscape"
+
                 fill
                 sizes="20vw"
                 className={styles.partnerImg}
