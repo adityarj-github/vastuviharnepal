@@ -9,7 +9,7 @@ import { JourneySection } from "@/components/journey/JourneySection";
 export const metadata: Metadata = {
   title: "Construction Quality & Engineering | Vastu Vihar Nepal",
   description:
-    "Explore Vastu Vihar Nepal's proprietary construction technologies—from 200-year self-healing bio-concrete to rat-trap insulated walls, raft foundations, and solar moving roofs.",
+    "Learn about Quadra-Core foundations, aluminium formwork, smart site safety and earthquake-resistant construction at Vastu Vihar Nepal.",
 };
 
 export default function QualityPage() {
@@ -18,10 +18,10 @@ export default function QualityPage() {
       <PageHero
         location="Construction Quality"
         bgImage="/hero/construction-hero.webp"
-        bgImageAlt="Vastu Vihar Nepal Construction Quality and Self-Healing Bio-Concrete"
+        bgImageAlt="Construction at Vastu Vihar Nepal"
         headingLine1="Uncompromising Quality,"
         headingLine2="Built For Generations"
-        description="Engineered with self-healing bio-concrete, monolithic raft foundations, thermal rat-trap insulation, and green energy innovations."
+        description="Explore the foundation, formwork, site safety and seismic design methods used by Vastu Vihar."
       />
       <QualityOverview />
       <QualitySection showInnovations={true} />

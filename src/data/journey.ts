@@ -16,7 +16,7 @@ export const journeyData = {
     {
       year: "1994",
       image: "/png/p1.webp",
-      text: "Technoculture Building Centre Pvt. Ltd. was founded in Patna, This was just the beginning",
+      text: "Vastu Vihar Technoculture was founded in 1994 with co-sponsorship from HUDCO and BMTPC in India.",
     },
     {
       year: "2001",

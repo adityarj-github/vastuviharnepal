@@ -43,20 +43,19 @@ export interface ProjectItem {
   modelTypes: ProjectModelType[];
 }
 
-export const RAFT_FOUNDATION_BENEFITS = [
-  "Raft foundations are constructed at shallow depths, requiring less excavation.",
-  "They are well-suited for soils with low bearing capacity.",
-  "The loads from the superstructure are redistributed across the entire area.",
-  "Differential settlement of the soil is minimized.",
+export const STRUCTURAL_DESIGN_BENEFITS = [
+  "Quadra-Core foundations distribute loads across four central core areas.",
+  "L-shaped columns help manage vertical and horizontal loads while making better use of interior space.",
+  "Reinforced concrete shear walls and seismic bands help improve stability under lateral loads.",
 ];
 
 export const projectsData: Record<string, ProjectItem> = {
   "pashupati-bungalow": {
     slug: "pashupati-bungalow",
     name: "Pashupati Bungalow",
-    description: "Thoughtfully designed spaces for modern living.",
-    features: ["3 BHK PREMIUM LIVING", "G+1 BUNGALOW", "DEDICATED PARKING"],
-    benefits: RAFT_FOUNDATION_BENEFITS,
+    description: "Inspired by the Pashupatinath Temple, Pashupati is a 2 BHK duplex row house designed for modern families seeking a quiet and comfortable home.",
+    features: ["2 BHK PREMIUM LIVING", "G+1 BUNGALOW", "DEDICATED PARKING"],
+    benefits: STRUCTURAL_DESIGN_BENEFITS,
     gallery: [
       "/pashupati/model-pashupati-wide.webp",
       "/pashupati/pashupati.jpeg",
@@ -64,7 +63,7 @@ export const projectsData: Record<string, ProjectItem> = {
     modelTypes: [
       {
         id: "pashupati-default",
-        modelName: "3 BHK (G+1)",
+        modelName: "2 BHK (G+1)",
         stats: [
           { label: "Builtup Area", value: 1460, unit: "Sqft" },
           { label: "Plot Area", value: 1540, unit: "Sqft" },
@@ -87,9 +86,9 @@ export const projectsData: Record<string, ProjectItem> = {
   "kanchanjunga-bungalow": {
     slug: "kanchanjunga-bungalow",
     name: "Kanchanjunga Bungalow",
-    description: "A peaceful lifestyle surrounded by greenery.",
-    features: ["5 BHK VILLA COLLECTION", "G+1 DUPLEX LIVING", "2 PARKING SPACES"],
-    benefits: RAFT_FOUNDATION_BENEFITS,
+    description: "Kanchanjunga is a spacious 3 BHK bungalow designed for large families, with room for daily life and time together.",
+    features: ["3 BHK VILLA COLLECTION", "G+1 DUPLEX LIVING", "2 PARKING SPACES"],
+    benefits: STRUCTURAL_DESIGN_BENEFITS,
     gallery: [
       "/kanchanjunga/model-kanchanjunga-wide.webp",
       "/kanchanjunga/kanchanjunga.jpeg",
@@ -97,12 +96,12 @@ export const projectsData: Record<string, ProjectItem> = {
     modelTypes: [
       {
         id: "kanchanjunga-default",
-        modelName: "5 BHK (G+1)",
+        modelName: "3 BHK (G+1)",
         stats: [
           { label: "Builtup Area", value: 2450, unit: "Sqft" },
           { label: "Plot Area", value: 1800, unit: "Sqft" },
           { label: "Carpet Area", value: 1680, unit: "Sqft" },
-          { label: "Bedrooms", value: 5 },
+          { label: "Bedrooms", value: 3 },
           { label: "Bathroom", value: 4 },
           { label: "Kitchen", value: 2 },
           { label: "Parking Place", value: 2 },
@@ -120,9 +119,9 @@ export const projectsData: Record<string, ProjectItem> = {
   "sagarmatha-bungalow": {
     slug: "sagarmatha-bungalow",
     name: "Sagarmatha Bungalow",
-    description: "Space to create a home of your own.",
+    description: "Inspired by Mount Everest, Sagarmatha is a premium 5 BHK bungalow for large and joint families. Its layout balances shared family space with privacy.",
     features: ["5 BHK RESIDENCE", "G+2 STRUCTURE", "3 OPEN KITCHENS"],
-    benefits: RAFT_FOUNDATION_BENEFITS,
+    benefits: STRUCTURAL_DESIGN_BENEFITS,
     gallery: [
       "/sagarmatha/model-sagarmatha-wide.webp",
       "/sagarmatha/sagarmatha.jpeg",
@@ -152,10 +151,10 @@ export const projectsData: Record<string, ProjectItem> = {
 
   "suryodaya-bungalow": {
     slug: "suryodaya-bungalow",
-    name: "Suryodaya Bungalow",
-    description: "A considered approach to contemporary living.",
+    name: "Suryoday Bungalow",
+    description: "Inspired by the first light of dawn, Suryoday is a 7 BHK residence with distinctive architecture and a layout designed for modern living.",
     features: ["7 BHK MODERN RESIDENCE", "G+1 GRAND LAYOUT", "DRAWING / OFFICE SPACE"],
-    benefits: RAFT_FOUNDATION_BENEFITS,
+    benefits: STRUCTURAL_DESIGN_BENEFITS,
     gallery: [
       "/suryodaya/model-suryodaya-wide.webp",
       "/suryodaya/suryodaya.jpeg",
@@ -186,9 +185,9 @@ export const projectsData: Record<string, ProjectItem> = {
   "simplex-bungalow": {
     slug: "simplex-bungalow",
     name: "Simplex Bungalow",
-    description: "A community shaped around space and nature.",
+    description: "Simplex is an airy bungalow designed for newlyweds and nuclear families who want a comfortable home with space to grow.",
     features: ["2 BHK COMMUNITY LIVING", "SINGLE FLOOR SIMPLEX", "DEDICATED PARKING"],
-    benefits: RAFT_FOUNDATION_BENEFITS,
+    benefits: STRUCTURAL_DESIGN_BENEFITS,
     gallery: [
       "/simplex/model-simplex-wide.webp",
     ],
@@ -219,7 +218,7 @@ export const projectsData: Record<string, ProjectItem> = {
     name: "Small Suryodaya Bungalow",
     description: "A community shaped around space and nature.",
     features: ["5 BHK COMMUNITY LIVING", "SINGLE FLOOR LAYOUT", "DRAWING / OFFICE SPACE"],
-    benefits: RAFT_FOUNDATION_BENEFITS,
+    benefits: STRUCTURAL_DESIGN_BENEFITS,
     gallery: [
       "/small-suryodaya/model-small-suryodaya-wide.webp",
     ],
@@ -248,9 +247,9 @@ export const projectsData: Record<string, ProjectItem> = {
   "bagmati-bungalow": {
     slug: "bagmati-bungalow",
     name: "Bagmati Bungalow",
-    description: "A community shaped around space and nature.",
+    description: "Bagmati is a 4 BHK bungalow with spacious interiors and a quiet setting, designed for comfortable family living.",
     features: ["4 BHK COMMUNITY LIVING", "G+1 BUNGALOW", "DRAWING / OFFICE SPACE"],
-    benefits: RAFT_FOUNDATION_BENEFITS,
+    benefits: STRUCTURAL_DESIGN_BENEFITS,
     gallery: [
       "/bagmati/model-bagmati-wide.webp",
     ],

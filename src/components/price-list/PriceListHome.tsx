@@ -3,12 +3,12 @@
 import { motionScrollBehavior } from "@/components/animation/motionPreference";
 import { StatCounter } from "@/components/home/StatCounter";
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { NavyCtaCard } from "@/components/common/NavyCtaCard";
 import ctaStyles from "@/components/common/NavyCtaCard.module.css";
 import { ActionButton } from "@/components/buttons";
 import { navigationData } from "@/data/navigation";
+import { FinancePartners } from "@/components/common/FinancePartners";
 import { priceListData } from "@/data/priceList";
 import styles from "./PriceListHome.module.css";
 
@@ -154,9 +154,6 @@ function ChevronRightIcon({ className }: { className?: string }) {
 }
 
 export function PriceListHome({ branches }: PriceListHomeProps = {}) {
-  const financeRef = useRef<HTMLElement>(null);
-  const [isFinanceVisible, setIsFinanceVisible] = useState(false);
-
   // Timeline horizontal scroll indicators & controls (desktop & mobile)
   const timelineTrackRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -194,29 +191,6 @@ export function PriceListHome({ branches }: PriceListHomeProps = {}) {
       behavior: motionScrollBehavior(),
     });
   };
-
-  useEffect(() => {
-    const el = financeRef.current;
-    if (!el) return;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setIsFinanceVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setIsFinanceVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   const items: PriceListBranchItem[] =
     branches && branches.length > 0
@@ -316,7 +290,7 @@ export function PriceListHome({ branches }: PriceListHomeProps = {}) {
         "Premium vitrified flooring & modular electrical wiring throughout",
         "Branded sanitary ware, CP plumbing fittings & hot-cold conduits",
         "Wide paved township roads, underground drainage & street lamps",
-        "24/7 security gatehouse, perimeter wall & central water reservoir",
+        "Ask the site team which township amenities are included in your quotation",
       ],
     },
     {
@@ -430,270 +404,7 @@ export function PriceListHome({ branches }: PriceListHomeProps = {}) {
         </div>
       </section>
 
-      {/* 2. Finance Partners Section (100vh Cover, Full Width Bleed, No Margin, No Border Radius, Animated Arch) */}
-      <section
-        ref={financeRef} data-site-motion="off"
-        className={`${styles.financeSection} ${isFinanceVisible ? styles.financeVisible : ""}`}
-        aria-labelledby="finance-heading"
-      >
-        <div className={styles.financeWrapper}>
-          {/* Subtle Vertical Grid Lines & Ghost Tiles Backdrop matching Reference Image 1 */}
-          <div className={styles.financeGridBackdrop} aria-hidden="true">
-            <div className={styles.gridLineTrack}>
-              <div className={styles.gridLineCol}>
-                <div className={styles.ghostTile} />
-                <div className={styles.gridLine} />
-              </div>
-              <div className={styles.gridLineCol}>
-                <div className={styles.ghostTile} />
-                <div className={`${styles.gridLine} ${styles.hasAccentMark}`} />
-              </div>
-              <div className={styles.gridLineCol}>
-                <div className={styles.ghostTile} />
-                <div className={styles.gridLine} />
-              </div>
-              <div className={styles.gridLineCol}>
-                <div className={styles.ghostTile} />
-                <div className={styles.gridLine} />
-              </div>
-              <div className={styles.gridLineCol}>
-                <div className={styles.ghostTile} />
-                <div className={styles.gridLine} />
-              </div>
-              <div className={styles.gridLineCol}>
-                <div className={styles.ghostTile} />
-                <div className={`${styles.gridLine} ${styles.hasAccentMarkRight}`} />
-              </div>
-              <div className={styles.gridLineCol}>
-                <div className={styles.ghostTile} />
-                <div className={styles.gridLine} />
-              </div>
-            </div>
-          </div>
-
-          {/* Desktop 7-Column Arched Stage */}
-          <div className={styles.desktopPartnersStage}>
-            {/* Col 1: 2 Cards Stacked */}
-            <div className={styles.cardColDouble}>
-              <div className={styles.imgCard}>
-                <Image
-                  src="/banks/1.webp"
-                  alt="Banking Partner 1"
-                  fill
-                  sizes="14vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-              <div className={styles.imgCard}>
-                <Image
-                  src="/banks/2.webp"
-                  alt="Banking Partner 2"
-                  fill
-                  sizes="14vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-            </div>
-
-            {/* Col 2: 1 Card (Offset Down) */}
-            <div className={`${styles.cardColSingle} ${styles.colOffsetDown}`}>
-              <div className={styles.imgCard}>
-                <Image
-                  src="/banks/3.webp"
-                  alt="Banking Partner 3"
-                  fill
-                  sizes="14vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-            </div>
-
-            {/* Col 3: 1 Card (Offset Up) */}
-            <div className={`${styles.cardColSingle} ${styles.colOffsetUp}`}>
-              <div className={styles.imgCard}>
-                <Image
-                  src="/banks/4.webp"
-                  alt="Banking Partner 4"
-                  fill
-                  sizes="14vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-            </div>
-
-            {/* Col 4: 1 Card (Peak Top Center) */}
-            <div className={`${styles.cardColSingle} ${styles.colOffsetPeak}`}>
-              <div className={styles.imgCard}>
-                <Image
-                  src="/banks/5.webp"
-                  alt="Banking Partner 5"
-                  fill
-                  sizes="14vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-            </div>
-
-            {/* Col 5: 1 Card (Offset Up) */}
-            <div className={`${styles.cardColSingle} ${styles.colOffsetUp}`}>
-              <div className={styles.imgCard}>
-                <Image
-                  src="/banks/6.webp"
-                  alt="Banking Partner 6"
-                  fill
-                  sizes="14vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-            </div>
-
-            {/* Col 6: 1 Card (Offset Down) */}
-            <div className={`${styles.cardColSingle} ${styles.colOffsetDown}`}>
-              <div className={styles.imgCard}>
-                <Image
-                  src="/banks/7.webp"
-                  alt="Banking Partner 7"
-                  fill
-                  sizes="14vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-            </div>
-
-            {/* Col 7: 2 Cards Stacked */}
-            <div className={styles.cardColDouble}>
-              <div className={styles.imgCard}>
-                <Image
-                  src="/banks/8.webp"
-                  alt="Banking Partner 8"
-                  fill
-                  sizes="14vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-              <div className={styles.imgCard}>
-                <Image
-                  src="/banks/9.webp"
-                  alt="Banking Partner 9"
-                  fill
-                  sizes="14vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Mobile 2-Row Up-Down Waves */}
-          <div className={styles.mobilePartnersStage} aria-hidden="true">
-            {/* Row 1: 5 Cards (Down, Up, Peak, Up, Down) */}
-            <div className={styles.mobileRowTop}>
-              <div className={`${styles.imgCard} ${styles.colOffsetDown}`}>
-                <Image
-                  src="/banks/1.webp"
-                  alt="Banking Partner 1"
-                  fill
-                  sizes="18vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-              <div className={`${styles.imgCard} ${styles.colOffsetUp}`}>
-                <Image
-                  src="/banks/2.webp"
-                  alt="Banking Partner 2"
-                  fill
-                  sizes="18vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-              <div className={`${styles.imgCard} ${styles.colOffsetPeak}`}>
-                <Image
-                  src="/banks/3.webp"
-                  alt="Banking Partner 3"
-                  fill
-                  sizes="18vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-              <div className={`${styles.imgCard} ${styles.colOffsetUp}`}>
-                <Image
-                  src="/banks/4.webp"
-                  alt="Banking Partner 4"
-                  fill
-                  sizes="18vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-              <div className={`${styles.imgCard} ${styles.colOffsetDown}`}>
-                <Image
-                  src="/banks/5.webp"
-                  alt="Banking Partner 5"
-                  fill
-                  sizes="18vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-            </div>
-
-            {/* Row 2: 4 Cards (Up, Down, Up, Down) */}
-            <div className={styles.mobileRowBottom}>
-              <div className={`${styles.imgCard} ${styles.colOffsetUp}`}>
-                <Image
-                  src="/banks/6.webp"
-                  alt="Banking Partner 6"
-                  fill
-                  sizes="20vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-              <div className={`${styles.imgCard} ${styles.colOffsetDown}`}>
-                <Image
-                  src="/banks/7.webp"
-                  alt="Banking Partner 7"
-                  fill
-                  sizes="20vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-              <div className={`${styles.imgCard} ${styles.colOffsetUp}`}>
-                <Image
-                  src="/banks/8.webp"
-                  alt="Banking Partner 8"
-                  fill
-                  sizes="20vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-              <div className={`${styles.imgCard} ${styles.colOffsetDown}`}>
-                <Image
-                  src="/banks/9.webp"
-                  alt="Banking Partner 9"
-                  fill
-                  sizes="20vw"
-                  className={styles.partnerImg}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Centered Content Below Floating Cards */}
-          <div className={styles.financeBottomContent}>
-            <span className={styles.financePill}>Finance Partners</span>
-            <h2 id="finance-heading" className={styles.financeHeading}>
-              Trusted Banking &amp; Financing Partners
-            </h2>
-            <p className={styles.financeDescription}>
-              Our residential townships are pre-approved for retail home loans across Nepal&apos;s
-              leading commercial banks with up to 25-year flexible terms.
-            </p>
-            <div className={styles.financeCtaWrap}>
-              <ActionButton
-                text="Ask About Financing"
-                href="/contact/site"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+      <FinancePartners />
 
       {/* 3. Construction Milestones (Timeline matching reference image) */}
       <div className={styles.milestoneSectionWrap}>
@@ -710,43 +421,6 @@ export function PriceListHome({ branches }: PriceListHomeProps = {}) {
               <p className={styles.timelineSubheading}>
                 Physical construction verification linked directly to every disbursement phase.
               </p>
-
-              {/* Scroll Indicator & Nav Buttons */}
-              <div className={styles.timelineScrollControls}>
-                <div className={styles.scrollInfoRow}>
-                  <span className={styles.scrollHintText}>
-                    Scroll Milestones
-                  </span>
-                  <div className={styles.scrollButtons}>
-                    <button
-                      type="button"
-                      onClick={() => handleScrollTimeline("left")}
-                      className={styles.scrollNavBtn}
-                      disabled={!canScrollLeft}
-                      aria-label="Previous milestone"
-                    >
-                      <ChevronLeftIcon className={styles.navBtnIcon} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleScrollTimeline("right")}
-                      className={styles.scrollNavBtn}
-                      disabled={!canScrollRight}
-                      aria-label="Next milestone"
-                    >
-                      <ChevronRightIcon className={styles.navBtnIcon} />
-                    </button>
-                  </div>
-                </div>
-                <div className={styles.scrollProgressBar} aria-hidden="true">
-                  <div
-                    className={styles.scrollProgressThumb}
-                    style={{
-                      width: `${Math.max(18, scrollProgress)}%`,
-                    }}
-                  />
-                </div>
-              </div>
             </div>
 
             {/* Right Horizontal Timeline Track */}
@@ -795,6 +469,43 @@ export function PriceListHome({ branches }: PriceListHomeProps = {}) {
                     </div>
                   );
                 })}
+              </div>
+            </div>
+
+            {/* Scroll Indicator & Nav Buttons */}
+            <div className={styles.timelineScrollControls}>
+              <div className={styles.scrollInfoRow}>
+                <span className={styles.scrollHintText}>
+                  Scroll Milestones
+                </span>
+                <div className={styles.scrollButtons}>
+                  <button
+                    type="button"
+                    onClick={() => handleScrollTimeline("left")}
+                    className={styles.scrollNavBtn}
+                    disabled={!canScrollLeft}
+                    aria-label="Previous milestone"
+                  >
+                    <ChevronLeftIcon className={styles.navBtnIcon} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleScrollTimeline("right")}
+                    className={styles.scrollNavBtn}
+                    disabled={!canScrollRight}
+                    aria-label="Next milestone"
+                  >
+                    <ChevronRightIcon className={styles.navBtnIcon} />
+                  </button>
+                </div>
+              </div>
+              <div className={styles.scrollProgressBar} aria-hidden="true">
+                <div
+                  className={styles.scrollProgressThumb}
+                  style={{
+                    width: `${Math.max(18, scrollProgress)}%`,
+                  }}
+                />
               </div>
             </div>
           </div>

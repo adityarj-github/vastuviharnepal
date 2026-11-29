@@ -384,3 +384,10 @@
     transition: none;
   }
 }
+
+.modelDescription {
+  max-width: 64ch;
+  font-family: var(--font-switzer), sans-serif;
+  line-height: 1.65;
+  color: rgba(1, 28, 91, 0.82);
+}

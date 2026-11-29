@@ -5,23 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import { qualitySectionData } from "@/data/quality";
 import styles from "./QualityOverview.module.css";
 
-const KEY_BENCHMARKS = [
-  {
-    value: "200+", target: 200, suffix: "+",
-    label: "Years Bio-Concrete Lifespan",
-  },
-  {
-    value: "+30%", target: 30, prefix: "+", suffix: "%",
-    label: "Compressive Strength Boost",
-  },
-  {
-    value: "8 – 12°C",
-    label: "Passive Thermal Shield",
-  },
-  {
-    value: "0%",
-    label: "Toxic VOCs & Offgassing",
-  },
+const KEY_BENCHMARKS: { value: string; label: string; target?: number; prefix?: string; suffix?: string }[] = [
+  { value: "4", target: 4, label: "Quadra-Core Load Areas" },
+  { value: "L", label: "L-Shaped Load-Bearing Columns" },
+  { value: "RCC", label: "Reinforced Concrete Frames and Shear Walls" },
+  { value: "IoT", label: "Connected Site Safety Sensors" },
 ];
 
 export function QualityOverview() {
@@ -64,7 +52,7 @@ export function QualityOverview() {
             {qualitySectionData.smallHeading}
           </span>
           <h2 id="quality-overview-heading" className={styles.heading}>
-            Scientific R&amp;D Meets Residential Durability
+            Structural Design and Site Safety
           </h2>
         </div>
 
@@ -75,10 +63,10 @@ export function QualityOverview() {
             style={{ transitionDelay: "150ms" }}
           >
             <p className={styles.lead}>
-              At Vastu Vihar Nepal, engineering is rooted in scientific durability. From alkaline-adapted calcifying microbes to monolithic raft foundations, every material is certified to safeguard your investment for generations.
+              Quadra-Core foundations distribute loads across four central areas. L-shaped columns at key load-bearing points help manage vertical and horizontal forces and make better use of interior space.
             </p>
             <p className={styles.paragraph}>
-              Our research focuses on passive comfort and seismic resilience—lowering indoor tropical heat without relying on electricity, eliminating toxic chemical offgassing, and delivering crack-free structural longevity.
+              Aluminium formwork helps teams cast concrete uniformly. Connected wearables and sensors support site safety, while reinforced concrete frames, shear walls and seismic bands improve stability during earthquakes.
             </p>
           </div>
 

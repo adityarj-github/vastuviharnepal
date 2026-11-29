@@ -1,5 +1,5 @@
 import { PageHero } from "@/components/common/PageHero";
-import { AboutPillars } from "@/components/about-page/AboutPillars";
+import { FinancePartners } from "@/components/common/FinancePartners";
 import { AboutStoryStats } from "@/components/about-page/AboutStoryStats";
 import { WhyUsSection } from "@/components/why-us";
 import { JourneySection } from "@/components/journey/JourneySection";
@@ -9,7 +9,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "About Us | Vastu Vihar Nepal",
   description:
-    "Discover Vastu Vihar Nepal's 32+ year journey since 1994—building Vastu-compliant, earthquake-resistant, and sustainable residential townships.",
+    "Learn about Vastu Vihar’s founding in 1994, its 20,000+ homes in Eastern India and its bungalow collection in Nepal.",
 };
 
 export default function AboutPage() {
@@ -28,7 +28,7 @@ export default function AboutPage() {
       <AboutStoryStats />
       <JourneySection />
       <WhyUsSection />
-      <AboutPillars />
+      <FinancePartners />
       {/* <ContactBanner /> */}
     </main>
   );

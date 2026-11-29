@@ -26,9 +26,9 @@ export const aboutData: AboutData = {
   brandName: "Vastu Vihar",
   region: "Nepal",
   heading: "Building Modern Living Spaces Across Nepal",
-  subheading: "Trusted real estate and planned townships by Vastu Vihar.",
+  subheading: "From Eastern India to Nepal, building homes since 1994.",
   description:
-    "Vastu Vihar Nepal brings thoughtfully planned residential townships, modern infrastructure, and reliable homeownership to communities across Nepal.",
+    "Vastu Vihar has completed more than 20,000 homes in Eastern India and brings Nepal a collection of bungalows inspired by its architectural heritage.",
   logos: {
     default: {
       src: "/vastu-logo-dark.webp",
@@ -73,30 +73,29 @@ export interface AboutSectionData {
 export const aboutSectionData: AboutSectionData = {
   eyebrow: "About",
   descriptionLines: [
-    "Vastu Vihar Nepal brings over three decades of trusted township development to families across Nepal.",
-    "We design well-planned residential communities with reliable infrastructure, transparent processes, and lasting value.",
+    "Founded in 1994, Vastu Vihar has completed more than 20,000 homes in Eastern India.",
+    "We bring that housing experience to Nepal with bungalows designed for local terrain and contemporary family life.",
   ],
   stats: [
     {
       id: "homes",
       value: 20,
       suffix: "k+",
-      label: "Homes Delivered",
+      label: "Homes Completed in Eastern India",
       icon: "home",
     },
     {
       id: "years",
       value: 32,
       suffix: "+",
-      label: "Years of Trust",
+      label: "Years Delivering Homes",
       icon: "trust",
     },
     {
-      id: "employees",
-      value: 750,
-      suffix: "+",
-      label: "Employees",
-      icon: "employees",
+      id: "founded",
+      value: 1994,
+      label: "Founded",
+      icon: "home",
     },
     {
       id: "countries",
@@ -154,7 +153,7 @@ export const aboutPageData: AboutPageData = {
     headingLine1: "Building Planned",
     headingLine2: "Communities Since 1994",
     description:
-      "What began in Patna as Technoculture Building Centre Pvt. Ltd. has grown into a trusted housing network across Eastern India and Nepal combining Vastu-aligned planning, in-house R&D, and accessible modern living.",
+      "Vastu Vihar began in Eastern India in 1994 and has completed more than 20,000 homes there. Its Nepal bungalow collection brings that experience to homes designed for local terrain and ways of living.",
     image: "/hero/about-hero.webp",
     imageAlt: "Vastu Vihar Nepal planned residential township",
     cta: {
@@ -167,16 +166,17 @@ export const aboutPageData: AboutPageData = {
     boldHeading:
       "Three decades of engineering resilient, breathable, and family-first townships.",
     paragraphs: [
-      "Founded in 1994, Vastu Vihar set out with a straightforward goal: make thoughtfully planned bungalow communities and quality homes accessible to everyday families.",
-      "Over the last 32+ years, our in-house research and engineering teams have pioneered earthquake-resistant methods, rat-trap bond thermal walls, self-healing bio-concrete, and solar-ready residences tailored to the climate and terrain of Eastern India and Nepal.",
+      "Vastu Vihar Technoculture was founded in 1994 with co-sponsorship from HUDCO and BMTPC in India. Vastu Vihar has since completed more than 20,000 homes in Eastern India.",
+      "India and Nepal share cultural and historical ties. As roads and transport improve in Nepal, Vastu Vihar is bringing its experience to a collection of bungalows designed for local terrain and the needs of families.",
+      "The collection draws on Nepal’s architectural heritage, shaped by Indian, Chinese and Tibetan influences, and pairs those influences with modern layouts.",
     ],
     vision: {
       label: "Our Vision",
-      text: "To set the benchmark for sustainable, Vastu-compliant, and climate-resilient townships where every family enjoys open green spaces and lasting structural peace of mind.",
+      text: "To create homes in Nepal that reflect local architectural traditions and support contemporary family life.",
     },
     mission: {
       label: "Our Mission",
-      text: "To combine continuous construction R&D with transparent delivery lowering environmental impact while making well-planned bungalows and integrated communities attainable.",
+      text: "To design bungalows suited to Nepal’s terrain and apply construction methods that support safety, durability and efficient use of space.",
     },
   },
   pillars: {
@@ -187,27 +187,27 @@ export const aboutPageData: AboutPageData = {
     items: [
       {
         number: "01",
-        title: "Vastu-Aligned Planning",
+        title: "Architecture Rooted in Nepal",
         description:
-          "Every plot, road grid, and bungalow layout is oriented for natural daylight, cross-ventilation, and harmonious daily living.",
+          "The bungalow collection takes inspiration from the Indian, Chinese and Tibetan influences found in Nepal’s architectural heritage.",
       },
       {
         number: "02",
-        title: "In-House Construction R&D",
+        title: "Structural Design",
         description:
-          "From Bacillus pasteurii bio-concrete to welded wire girders and insulated rat-trap walls, we engineer for decades of durability.",
+          "Quadra-Core foundations, L-shaped columns, shear walls and seismic bands help manage loads and improve stability.",
       },
       {
         number: "03",
-        title: "Green & Self-Sustaining",
+        title: "Access to the City",
         description:
-          "Solar moving roofs, VOC-free construction, and microorganism-based sanitation systems reduce utility costs and carbon footprint.",
+          "Sites are selected for access to city amenities and transport while offering a quieter residential setting.",
       },
       {
         number: "04",
         title: "Integrated Community Life",
         description:
-          "Gated security, parks, kids' play areas, meditation spaces, and reliable water and power backup built into every township.",
+          "Planned amenities include a gated community, park, temple, swimming pool and shopping complex.",
       },
     ],
   },

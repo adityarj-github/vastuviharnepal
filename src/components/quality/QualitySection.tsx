@@ -9,10 +9,10 @@ interface QualitySectionProps {
 }
 
 const featuredIds = [
-  "calcifying-microbe",
-  "insulated-walls",
-  "welded-wire-girder",
-  "green-energy",
+  "quadra-core",
+  "aluminium-formwork",
+  "smart-site-safety",
+  "seismic-design",
 ];
 
 export function QualitySection({

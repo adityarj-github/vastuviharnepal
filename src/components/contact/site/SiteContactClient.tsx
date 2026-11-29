@@ -113,7 +113,7 @@ export function SiteContactClient({ site, email }: SiteContactClientProps) {
           <span className={styles.eyebrow}>Project Site Location</span>
           <h2 className={styles.heading}>Birtamode Township Site</h2>
           <p className={styles.subheading}>
-            Experience our on-ground construction progress in person. Connect directly with our site team or plan your visit.
+            Our sites are selected for access to city amenities and transport, with a quieter setting for everyday life. Contact the Birtamode site team to plan a visit.
           </p>
         </div>
 

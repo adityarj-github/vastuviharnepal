@@ -98,7 +98,7 @@ export function EmployeeTrust() {
                 <br />
                 Members
                 <br />
-                Across Nepal
+                Across India and Nepal
               </h2>
               <span className={styles.sparkle}>
                 <SparkleIcon />

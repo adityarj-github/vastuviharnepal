@@ -1,0 +1,500 @@
+.financeSection {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.financeWrapper {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: #f8f8f8;
+  border-radius: 0;
+  border: none;
+  margin: 0;
+  padding: clamp(3rem, 5.5vw, 5.5rem) clamp(1rem, 3.5vw, 3.5rem);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Subtle Vertical Grid Lines & Ghost Tiles Backdrop matching Reference Image 1 */
+.financeGridBackdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+  padding: clamp(3rem, 5.5vw, 5.5rem) clamp(1rem, 3.5vw, 3.5rem);
+}
+
+.gridLineTrack {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(0.45rem, 1.25vw, 1.2rem);
+  width: 100%;
+  max-width: 1240px;
+  height: 100%;
+  position: relative;
+}
+
+.gridLineCol {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+
+.ghostTile {
+  width: 100%;
+  aspect-ratio: 1 / 1.1;
+  border-radius: 18px;
+  background: rgba(1, 28, 91, 0.028);
+  border: 1px dashed rgba(1, 28, 91, 0.07);
+  opacity: 0.85;
+  margin-bottom: auto;
+}
+
+.gridLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(180deg,
+      rgba(1, 28, 91, 0.08) 0%,
+      rgba(1, 28, 91, 0.04) 55%,
+      transparent 90%);
+  transform: translateX(-50%);
+}
+
+.hasAccentMark::after {
+  content: "";
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 36px;
+  background: #f91616;
+  border-radius: 2px;
+  box-shadow: 0 0 10px rgba(249, 22, 22, 0.45);
+}
+
+.hasAccentMarkRight::after {
+  content: "";
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 36px;
+  background: #08aaec;
+  border-radius: 2px;
+  box-shadow: 0 0 10px rgba(8, 170, 236, 0.45);
+}
+
+/* Desktop 7-Column Arched Stage */
+.desktopPartnersStage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(0.45rem, 1.25vw, 1.2rem);
+  align-items: center;
+  width: 100%;
+  max-width: 1240px;
+  margin-bottom: clamp(2.2rem, 4.2vw, 3.8rem);
+}
+
+/* Mobile 2-Row Up-Down Waves Stage (Hidden on Desktop) */
+.mobilePartnersStage {
+  display: none;
+}
+
+.cardColDouble {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.4rem, 1vw, 1rem);
+}
+
+.cardColSingle {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Base Arch Offsets */
+.colOffsetPeak {
+  transform: translateY(-24px);
+}
+
+.colOffsetUp {
+  transform: translateY(-12px);
+}
+
+.colOffsetDown {
+  transform: translateY(14px);
+}
+
+.imgCard {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.1;
+  border-radius: 18px;
+  overflow: hidden;
+  background-color: #ffffff;
+  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.08);
+  transition: transform 300ms ease, box-shadow 300ms ease;
+  will-change: transform;
+}
+
+.imgCard:hover {
+  transform: translateY(-5px) scale(1.03);
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.16);
+}
+
+.partnerImg {
+  object-fit: cover;
+  transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.imgCard:hover .partnerImg {
+  transform: scale(1.08);
+}
+
+/* Centered Bottom Area */
+.financeBottomContent {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 680px;
+}
+
+.financePill {
+  display: inline-flex;
+  padding: 0.38rem 0.95rem;
+  border-radius: 9999px;
+  background-color: #ededed;
+  font-family: var(--font-switzer), sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #4b5563;
+  margin-bottom: 1.15rem;
+}
+
+.financeHeading {
+  font-family: var(--font-involve), sans-serif;
+  font-size: clamp(2rem, 3.8vw, 3.25rem);
+  font-weight: 600;
+  color: #0b0f19;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  margin: 0 0 1rem 0;
+  text-wrap: balance;
+}
+
+.financeDescription {
+  font-family: var(--font-switzer), sans-serif;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: #6b7280;
+  margin: 0 0 2rem 0;
+  max-width: 520px;
+}
+
+.financeCtaWrap {
+  display: flex;
+  justify-content: center;
+}
+
+/* =========================================
+   Animations & Ambient Motions
+   ========================================= */
+@keyframes colFloatA {
+  0% {
+    transform: translateY(14px);
+  }
+
+  100% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes colFloatB {
+  0% {
+    transform: translateY(-12px);
+  }
+
+  100% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes colFloatPeak {
+  0% {
+    transform: translateY(-24px);
+  }
+
+  100% {
+    transform: translateY(-34px);
+  }
+}
+
+@keyframes colFloatDouble {
+  0% {
+    transform: translateY(0px);
+  }
+
+  100% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes archCardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeUpReveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Trigger entrance and smooth continuous levitation on scroll */
+.financeVisible .cardColDouble:first-child {
+  animation:
+    archCardReveal 750ms cubic-bezier(0.22, 1, 0.36, 1) 80ms backwards,
+    colFloatDouble 6s ease-in-out 850ms infinite alternate;
+}
+
+.financeVisible .cardColSingle:nth-child(2) {
+  animation:
+    archCardReveal 750ms cubic-bezier(0.22, 1, 0.36, 1) 160ms backwards,
+    colFloatA 6.5s ease-in-out 920ms infinite alternate;
+}
+
+.financeVisible .cardColSingle:nth-child(3) {
+  animation:
+    archCardReveal 750ms cubic-bezier(0.22, 1, 0.36, 1) 240ms backwards,
+    colFloatB 7s ease-in-out 1000ms infinite alternate;
+}
+
+.financeVisible .cardColSingle:nth-child(4) {
+  animation:
+    archCardReveal 750ms cubic-bezier(0.22, 1, 0.36, 1) 320ms backwards,
+    colFloatPeak 5.5s ease-in-out 1080ms infinite alternate;
+}
+
+.financeVisible .cardColSingle:nth-child(5) {
+  animation:
+    archCardReveal 750ms cubic-bezier(0.22, 1, 0.36, 1) 400ms backwards,
+    colFloatB 6.8s ease-in-out 1160ms infinite alternate;
+}
+
+.financeVisible .cardColSingle:nth-child(6) {
+  animation:
+    archCardReveal 750ms cubic-bezier(0.22, 1, 0.36, 1) 480ms backwards,
+    colFloatA 6.2s ease-in-out 1240ms infinite alternate;
+}
+
+.financeVisible .cardColDouble:last-child {
+  animation:
+    archCardReveal 750ms cubic-bezier(0.22, 1, 0.36, 1) 560ms backwards,
+    colFloatDouble 7.2s ease-in-out 1320ms infinite alternate;
+}
+
+.financeVisible .financePill {
+  animation: fadeUpReveal 650ms cubic-bezier(0.22, 1, 0.36, 1) 300ms backwards;
+}
+
+.financeVisible .financeHeading {
+  animation: fadeUpReveal 750ms cubic-bezier(0.22, 1, 0.36, 1) 420ms backwards;
+}
+
+.financeVisible .financeDescription {
+  animation: fadeUpReveal 750ms cubic-bezier(0.22, 1, 0.36, 1) 540ms backwards;
+}
+
+.financeVisible .financeCtaWrap {
+  animation: fadeUpReveal 750ms cubic-bezier(0.22, 1, 0.36, 1) 660ms backwards;
+}
+
+/* Mobile: Show 2 alternating up-down wave rows with generous content margin */
+@media (max-width: 768px) {
+  .financeGridBackdrop {
+    display: none;
+  }
+
+  .desktopPartnersStage {
+    display: none;
+  }
+
+  .mobilePartnersStage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(1rem, 3.2vw, 1.85rem);
+    width: 100%;
+    margin-bottom: clamp(3rem, 9.5vw, 5.5rem);
+    /* Generous margin between images and content on mobile */
+  }
+
+  .mobileRowTop {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(0.35rem, 1.8vw, 0.75rem);
+    width: 100%;
+    max-width: 480px;
+    align-items: center;
+  }
+
+  .mobileRowBottom {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.35rem, 1.8vw, 0.75rem);
+    width: 82%;
+    max-width: 388px;
+    align-items: center;
+  }
+
+  .imgCard {
+    border-radius: 12px;
+    box-shadow: 0 3px 12px -2px rgba(0, 0, 0, 0.08);
+  }
+
+  .colOffsetPeak {
+    transform: translateY(-14px);
+  }
+
+  .colOffsetUp {
+    transform: translateY(-7px);
+  }
+
+  .colOffsetDown {
+    transform: translateY(7px);
+  }
+
+  @keyframes colFloatA {
+    0% {
+      transform: translateY(7px);
+    }
+
+    100% {
+      transform: translateY(2px);
+    }
+  }
+
+  @keyframes colFloatB {
+    0% {
+      transform: translateY(-7px);
+    }
+
+    100% {
+      transform: translateY(-12px);
+    }
+  }
+
+  @keyframes colFloatPeak {
+    0% {
+      transform: translateY(-14px);
+    }
+
+    100% {
+      transform: translateY(-20px);
+    }
+  }
+
+  /* Row 1 animations */
+  .financeVisible .mobileRowTop .imgCard:nth-child(1) {
+    animation:
+      archCardReveal 650ms cubic-bezier(0.22, 1, 0.36, 1) 60ms backwards,
+      colFloatA 6s ease-in-out 750ms infinite alternate;
+  }
+
+  .financeVisible .mobileRowTop .imgCard:nth-child(2) {
+    animation:
+      archCardReveal 650ms cubic-bezier(0.22, 1, 0.36, 1) 130ms backwards,
+      colFloatB 6.5s ease-in-out 820ms infinite alternate;
+  }
+
+  .financeVisible .mobileRowTop .imgCard:nth-child(3) {
+    animation:
+      archCardReveal 650ms cubic-bezier(0.22, 1, 0.36, 1) 200ms backwards,
+      colFloatPeak 5.5s ease-in-out 890ms infinite alternate;
+  }
+
+  .financeVisible .mobileRowTop .imgCard:nth-child(4) {
+    animation:
+      archCardReveal 650ms cubic-bezier(0.22, 1, 0.36, 1) 270ms backwards,
+      colFloatB 6.8s ease-in-out 960ms infinite alternate;
+  }
+
+  .financeVisible .mobileRowTop .imgCard:nth-child(5) {
+    animation:
+      archCardReveal 650ms cubic-bezier(0.22, 1, 0.36, 1) 340ms backwards,
+      colFloatA 6.2s ease-in-out 1030ms infinite alternate;
+  }
+
+  /* Row 2 animations */
+  .financeVisible .mobileRowBottom .imgCard:nth-child(1) {
+    animation:
+      archCardReveal 650ms cubic-bezier(0.22, 1, 0.36, 1) 410ms backwards,
+      colFloatB 7s ease-in-out 1100ms infinite alternate;
+  }
+
+  .financeVisible .mobileRowBottom .imgCard:nth-child(2) {
+    animation:
+      archCardReveal 650ms cubic-bezier(0.22, 1, 0.36, 1) 480ms backwards,
+      colFloatA 6.4s ease-in-out 1170ms infinite alternate;
+  }
+
+  .financeVisible .mobileRowBottom .imgCard:nth-child(3) {
+    animation:
+      archCardReveal 650ms cubic-bezier(0.22, 1, 0.36, 1) 550ms backwards,
+      colFloatB 6.7s ease-in-out 1240ms infinite alternate;
+  }
+
+  .financeVisible .mobileRowBottom .imgCard:nth-child(4) {
+    animation:
+      archCardReveal 650ms cubic-bezier(0.22, 1, 0.36, 1) 620ms backwards,
+      colFloatA 6.1s ease-in-out 1310ms infinite alternate;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .financeVisible * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

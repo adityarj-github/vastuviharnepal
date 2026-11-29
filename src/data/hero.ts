@@ -23,7 +23,7 @@ export interface HeroData {
 export const heroData: HeroData = {
     heading: "Thoughtfully Planned Homes Across Nepal",
     description:
-        "Discover modern residential townships, reliable infrastructure, and peaceful living spaces crafted by Vastu Vihar Nepal.",
+        "Explore bungalows that draw on Nepal’s architectural heritage and are designed for modern family life.",
     backgroundImage: {
         src: "/landing-hero.png",
         alt: "Vastu Vihar Nepal residential township view",

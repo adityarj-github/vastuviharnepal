@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { projectsData, projectsList } from "@/data/projects";
 import { PageHero } from "@/components/common/PageHero";
+import { FinancePartners } from "@/components/common/FinancePartners";
 import { ModelDetailClient } from "./ModelDetailClient";
 
 interface ModelPageProps {

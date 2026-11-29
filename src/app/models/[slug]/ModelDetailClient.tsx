@@ -8,6 +8,7 @@ import { ActionButton } from "@/components/buttons";
 import { OtherModelsCarousel, ModelLeadSection } from "@/components/models-page";
 import type { ProjectItem } from "@/data/projects";
 import styles from "./ModelDetail.module.css";
+import { FinancePartners } from "@/components/common/FinancePartners";
 
 interface ModelDetailClientProps {
   project: ProjectItem;
@@ -166,9 +167,8 @@ export function ModelDetailClient({ project }: ModelDetailClientProps) {
                     type="button"
                     role="tab"
                     aria-selected={activePhoto === idx}
-                    className={`${styles.thumbBtn} ${
-                      activePhoto === idx ? styles.thumbBtnActive : ""
-                    }`}
+                    className={`${styles.thumbBtn} ${activePhoto === idx ? styles.thumbBtnActive : ""
+                      }`}
                     onClick={() => setActivePhoto(idx)}
                   >
                     <Image
@@ -182,6 +182,8 @@ export function ModelDetailClient({ project }: ModelDetailClientProps) {
                 ))}
               </div>
             )}
+
+            <p className={styles.modelDescription}>{project.description}</p>
 
             {/* 2D & 3D Architectural Floor Plans */}
             {layouts.length > 0 && (
@@ -212,9 +214,8 @@ export function ModelDetailClient({ project }: ModelDetailClientProps) {
                           type="button"
                           role="tab"
                           aria-selected={isActive}
-                          className={`${styles.planTabBtn} ${
-                            isActive ? styles.planTabBtnActive : ""
-                          }`}
+                          className={`${styles.planTabBtn} ${isActive ? styles.planTabBtnActive : ""
+                            }`}
                           onClick={() => setActivePlanTab(l.type)}
                         >
                           {l.label}
@@ -304,7 +305,7 @@ export function ModelDetailClient({ project }: ModelDetailClientProps) {
             {project.benefits && project.benefits.length > 0 && (
               <div className={styles.benefitsCard} data-site-reveal="quiet">
                 <h3 className={styles.benefitsTitle}>
-                  Raft Foundation Structural Benefits
+                  Structural Design
                 </h3>
                 <ul className={styles.benefitsList}>
                   {project.benefits.map((b, i) => (
@@ -315,6 +316,9 @@ export function ModelDetailClient({ project }: ModelDetailClientProps) {
             )}
           </aside>
         </div>
+
+
+        <FinancePartners />
 
         {/* Horizontal Scroll Other Models to Explore */}
         <div className={styles.revealItem} style={{ transitionDelay: "300ms" }}>

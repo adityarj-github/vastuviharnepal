@@ -1,162 +1,99 @@
 from pathlib import Path
+from textwrap import dedent, indent
 
-folder = Path("src/components/homes")
-client = folder / "ExploreHomesClient.tsx"
-showcase = folder / "ExploreHomesShowcase.tsx"
-stylesheet = folder / "ExploreHomes.module.css"
+career = Path("src/components/career-page/EmployeeTrust.tsx")
+price = Path("src/components/price-list/PriceListHome.tsx")
+css = price.with_suffix(".module.css")
+about = Path("src/app/about/page.tsx")
 
-if not all(path.is_file() for path in (client, showcase, stylesheet)):
-    raise SystemExit("Run this from the project root after the home model carousel updates.")
+if not all(path.is_file() for path in (career, price, css, about)):
+    raise SystemExit("Run this script from the Vastu Vihar Nepal project root.")
 
-intro = '''
-    useEffect(() => {
-        const section = sectionRef.current;
-        const rail = gridRef.current;
-        const stage = section?.querySelector<HTMLElement>("#home-model-showcase");
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-        if (!section || !rail || reduceMotion.matches ||
-            !("IntersectionObserver" in window) || !Element.prototype.animate) return;
 
-        const rows = stage ? [rail, stage] : [rail];
-        const animations = new Set<Animation>();
-        const timing = { easing: "cubic-bezier(.22, 1, .36, 1)", fill: "backwards" } as const;
+def replace_once(text, old, new):
+    if text.count(old) != 1:
+        raise ValueError(f"Expected one match for {old!r}")
+    return text.replace(old, new, 1)
 
-        function cancelAnimations() {
-            animations.forEach((animation) => animation.cancel());
-            animations.clear();
-        }
-
-        function track(animation: Animation) {
-            animations.add(animation);
-            animation.onfinish = animation.oncancel = () => { animations.delete(animation); };
-        }
-
-        const observer = new IntersectionObserver((entries) => {
-            for (const { target, intersectionRatio } of entries) {
-                if (intersectionRatio < .35) continue;
-                observer.unobserve(target);
-                target.removeAttribute("data-model-intro-pending");
-
-                const center = target.querySelector<HTMLElement>(
-                    target === rail ? '[data-rail-side="active"]' : '[data-slot="0"]'
-                );
-                if (!center || reduceMotion.matches || target.contains(document.activeElement)) continue;
-
-                const centerBox = center.getBoundingClientRect();
-                const neighbors = target === rail
-                    ? [center.previousElementSibling, center.nextElementSibling]
-                    : Array.from(target.children).filter((card) => card !== center);
-
-                // Read every position before starting any animation.
-                const sides = neighbors.flatMap((card) => {
-                    if (!card) return [];
-                    const box = card.getBoundingClientRect();
-                    const offset = (centerBox.left + centerBox.right - box.left - box.right) / 2;
-                    return [{ card, offset }];
-                });
-
-                track(center.animate([
-                    { opacity: 0, scale: ".9", translate: "0 14px" },
-                    { opacity: 1, scale: "1", translate: "0 0" },
-                ], { ...timing, id: "home-model-center", duration: 400 }));
-
-                for (const { card, offset } of sides) {
-                    track(card.animate([
-                        { opacity: 0, translate: \`\${offset}px 0\`, scale: ".88" },
-                        { opacity: 1, translate: "0 0", scale: "1" },
-                    ], { ...timing, id: "home-model-side", duration: 620, delay: 400 }));
-                }
-            }
-        }, { threshold: .35 });
-
-        rows.forEach((row) => {
-            const bounds = row.getBoundingClientRect();
-            if (bounds.top >= window.innerHeight || bounds.width === 0) {
-                row.setAttribute("data-model-intro-pending", "");
-            }
-            observer.observe(row);
-        });
-
-        const clearPending = () => rows.forEach((row) => row.removeAttribute("data-model-intro-pending"));
-        const onPreferenceChange = () => {
-            if (!reduceMotion.matches) return;
-            observer.disconnect();
-            cancelAnimations();
-            clearPending();
-        };
-
-        section.addEventListener("pointerdown", cancelAnimations, { passive: true });
-        section.addEventListener("focusin", cancelAnimations);
-        reduceMotion.addEventListener("change", onPreferenceChange);
-        return () => {
-            observer.disconnect();
-            section.removeEventListener("pointerdown", cancelAnimations);
-            section.removeEventListener("focusin", cancelAnimations);
-            reduceMotion.removeEventListener("change", onPreferenceChange);
-            cancelAnimations();
-            clearPending();
-        };
-    }, []);
-'''.replace("\\`", "`").replace("\\$", "$")
-
-intro_css = '''
-.grid .card[data-rail-side="active"] {
-    z-index: 2;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .stage[data-model-intro-pending]:not(:focus-within) > article,
-    .grid[data-model-intro-pending]:not(:focus-within) > article {
-        opacity: 0;
-    }
-}
-
-@media (max-width: 820px) {
-    .section {
-        background: transparent;
-        padding: 0;
-    }
-
-    .section .content {
-        max-width: none;
-        margin-inline: 0;
-        padding-inline: 0;
-    }
-
-    .compactModels { width: 100%; }
-
-    .compactModels .grid { padding-block: 0; }
-}
-'''
 
 try:
-    tsx = client.read_text(encoding="utf-8")
-    if "home-model-center" not in tsx:
-        start = tsx.index(
-            '    useEffect(() => {\n'
-            '        const grid = gridRef.current;\n'
-            '        if (!grid || !("IntersectionObserver" in window)) return;'
+    career_text = career.read_text(encoding="utf-8")
+    if "Across India and Nepal" not in career_text:
+        career_text = replace_once(
+            career_text, "Across Nepal", "Across India and Nepal"
         )
-        end = tsx.index("    }, []);", start) + len("    }, []);")
-        tsx = tsx[:start] + intro.strip("\n") + tsx[end:]
 
-    wide = showcase.read_text(encoding="utf-8")
-    wide = wide.replace(
-        'className={styles.showcase} data-site-reveal="group"',
-        'className={styles.showcase}',
-        1,
-    )
+    about_text = about.read_text(encoding="utf-8")
+    if "<AboutPillars />" in about_text:
+        about_text = replace_once(
+            about_text,
+            'import { AboutPillars } from "@/components/about-page/AboutPillars";\n',
+            "",
+        )
+        about_text = replace_once(about_text, "      <AboutPillars />\n", "")
 
-    css = stylesheet.read_text(encoding="utf-8")
-    if intro_css not in css:
-        start = css.index("@media (max-width: 1120px) and (prefers-reduced-motion: no-preference) {")
-        end = css.index("\n.compactModels {", start)
-        css = css[:start] + css[end + 1:]
-        css = css.rstrip() + "\n" + intro_css
+    price_text = price.read_text(encoding="utf-8")
+    css_text = css.read_text(encoding="utf-8")
+    track = "            {/* Right Horizontal Timeline Track */}"
+    controls_comment = "              {/* Scroll Indicator & Nav Buttons */}"
+
+    if price_text.index(controls_comment.strip()) < price_text.index(track):
+        start = price_text.index(controls_comment)
+        end = price_text.index("\n            </div>", start)
+        controls = indent(dedent(price_text[start:end]), " " * 12)
+        price_text = price_text[:start].rstrip("\n") + price_text[end:]
+
+        footer = "          </div>\n        </section>\n      </div>"
+        end = price_text.index(footer, price_text.index(track))
+        price_text = price_text[:end] + "\n" + controls + "\n" + price_text[end:]
+
+        css_text = replace_once(
+            css_text,
+            "  grid-template-columns: minmax(200px, 260px) 1fr;\n"
+            "  gap: clamp(2.5rem, 5vw, 4.5rem);",
+            "  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);\n"
+            "  column-gap: clamp(2.5rem, 5vw, 4.5rem);\n"
+            "  row-gap: clamp(0.75rem, 2vw, 1.5rem);",
+        )
+        rule_start = css_text.index(".timelineScrollControls {")
+        rule_end = css_text.index("\n}", rule_start)
+        rule = css_text[rule_start:rule_end]
+        updated_rule = replace_once(
+            rule,
+            "  margin-top: clamp(1.75rem, 3vw, 2.5rem);\n"
+            "  padding-top: 1.5rem;",
+            "  grid-column: 2;\n"
+            "  margin-inline-start: auto;\n"
+            "  padding-top: 0.85rem;",
+        )
+        css_text = replace_once(css_text, rule, updated_rule)
+        css_text = replace_once(
+            css_text,
+            "  .timelineScrollControls {\n"
+            "    max-width: 100%;\n"
+            "    width: 100%;\n"
+            "    margin-top: 1.25rem;\n"
+            "    padding-top: 1rem;\n"
+            "  }\n\n",
+            "",
+        )
+
+    track_gutter = "    padding-inline: clamp(1.25rem, 5.5vw, 2.25rem);\n"
+    snap = "    scroll-snap-type: x mandatory;\n    padding-bottom: 1.25rem;"
+    if track_gutter + snap in css_text:
+        css_text = replace_once(
+            css_text,
+            track_gutter + snap,
+            track_gutter
+            + "    scroll-padding-inline: clamp(1.25rem, 5.5vw, 2.25rem);\n"
+            + snap,
+        )
+
 except (OSError, ValueError) as error:
-    raise SystemExit(f"No project files changed. {error}") from error
+    raise SystemExit(f"Could not apply the updates. {error}") from None
 
-for path, source in ((client, tsx), (showcase, wide), (stylesheet, css)):
-    if path.read_text(encoding="utf-8") != source:
-        path.write_text(source, encoding="utf-8")
+updates = {career: career_text, price: price_text, css: css_text, about: about_text}
+for path, contents in updates.items():
+    if path.read_text(encoding="utf-8") != contents:
+        path.write_text(contents, encoding="utf-8")
         print(f"Updated {path}")
