@@ -31,27 +31,27 @@ export const aboutData: AboutData = {
     "Vastu Vihar has completed more than 20,000 homes in Eastern India and brings Nepal a collection of bungalows inspired by its architectural heritage.",
   logos: {
     default: {
-      src: "/vastu-logo-dark.webp",
+      src: "/vv-dark.png",
       alt: "Vastu Vihar Nepal Logo",
-      width: 180,
-      height: 52,
+      width: 1367,
+      height: 838,
     },
     dark: {
-      src: "/vastu-logo-dark.webp",
+      src: "/vv-dark.png",
       alt: "Vastu Vihar Nepal Dark Logo",
-      width: 180,
-      height: 52,
+      width: 1367,
+      height: 838,
     },
     white: {
-      src: "/vastu-white.svg",
+      src: "/vv-white.png",
       alt: "Vastu Vihar Nepal White Logo",
-      width: 180,
-      height: 52,
+      width: 1470,
+      height: 828,
     },
   },
   icons: {
-    favicon: "/favicon.webp",
-    appIcon: "/icon.png",
+    favicon: "/favicon.ico",
+    appIcon: "/icon.svg",
   },
 };
 
