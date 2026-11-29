@@ -345,7 +345,6 @@
   grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
   column-gap: clamp(2.5rem, 5vw, 4.5rem);
   row-gap: clamp(0.75rem, 2vw, 1.5rem);
-  align-items: center;
   width: 100%;
 }
 
@@ -361,10 +360,10 @@
   font-size: clamp(2.2rem, 3.8vw, 3.4rem);
   font-weight: 700;
   line-height: 1.1;
-  letter-spacing: -0.03em;
   color: var(--color-primary-dark, #011c5b);
   margin: 0 0 0.5rem 0;
   text-align: left;
+  text-transform: capitalize;
 }
 
 .timelineSubheading {
