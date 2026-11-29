@@ -3,6 +3,7 @@
 Marketing website for **Vastu Vihar Nepal**, a developer of planned residential townships across Nepal. It is a single landing page built with Next.js (App Router), React and TypeScript, styled with CSS Modules.
 
 ## Tech stack
+[live](https://vastuviharnepal.aditya-7c7.workers.dev/)
 
 - [Next.js](https://nextjs.org) 16.4 (App Router)
 - React 19.3
