@@ -1,70 +1,61 @@
 from pathlib import Path
 
-data = Path("src/data/journey.ts")
-stylesheet = Path("src/components/journey/JourneySection.module.css")
-route = Path("src/app/technology/page.tsx")
-link_files = (Path("src/data/quality.ts"), Path("src/data/footer.ts"))
+folder = Path("src/components/blog")
+component = folder / "BlogPageClient.tsx"
+stylesheet = folder / "BlogPage.module.css"
 
-new_milestone = """    {
-      period: "Looking ahead",
-      title: "Built with care",
-      text: "Our focus is on resilient homes, using seismic design and consistent concrete formwork.",
-    },
-"""
+banner = '''      <section className={styles.bottomCtaWrapper} aria-labelledby="blog-consultation-heading">
+        <NavyCtaCard
+          titleId="blog-consultation-heading"
+          eyebrow="Have Questions About Home Construction?"
+          title="Experience Monolithic Living Firsthand"
+          description="Book a guided private site tour at our Birtamode or Birgunj township developments, or speak directly with our structural engineering advisors."
+          primary={{ label: "Schedule a Site Visit", href: "/contact/site" }}
+        />
+      </section>
+'''
 
+spacing = '''.bottomCtaWrapper {
+  padding-inline: clamp(1.75rem, 4vw, 4.5rem);
+  padding-block-end: clamp(3.5rem, 6vw, 5.5rem);
+}
 
-def replace_once(text, old, new):
-    if new in text:
-        return text
-    if text.count(old) != 1:
-        raise ValueError(f"Expected one match for {old!r}")
-    return text.replace(old, new, 1)
+@media (max-width: 768px) {
+  .bottomCtaWrapper {
+    padding-inline: clamp(1.25rem, 5.5vw, 2.25rem);
+    padding-block-end: clamp(2.5rem, 7vw, 4.5rem);
+  }
+}
 
+'''
 
 try:
-    if route.exists() and route.read_text(encoding="utf-8").strip() != (
-        'export { default, metadata } from "../quality/page";'
-    ):
-        raise ValueError(f"{route} contains more than the Quality page alias.")
-
-    journey = data.read_text(encoding="utf-8")
-    end = "  ] satisfies JourneyMilestone[],"
-    journey = replace_once(journey, end, new_milestone + end)
-
+    source = component.read_text(encoding="utf-8")
     css = stylesheet.read_text(encoding="utf-8")
-    css = replace_once(
-        css,
-        "  --circle-base: clamp(13rem, 18vw, 15rem);",
-        "  --circle-step: 1.25rem;\n"
-        "  --circle-overlap: 0.9rem;\n"
-        "  /* Five circles add ten size steps and subtract four overlaps. */\n"
-        "  --circle-base: clamp(13rem, calc((100cqi - 8.9rem) / 5), 15rem);\n"
-        "  container-type: inline-size;",
-    )
-    css = replace_once(
-        css, "var(--journey-step) * 1.5rem", "var(--journey-step) * var(--circle-step)"
-    )
-    css = replace_once(
-        css,
-        "margin-inline-start: -0.9rem;",
-        "margin-inline-start: calc(-1 * var(--circle-overlap));",
-    )
-    css = replace_once(css, "@media (width < 1024px)", "@media (width < 1300px)")
-    css = replace_once(css, "@media (width > 1670px)", "@media (width >= 1800px)")
 
-    updates = {data: journey, stylesheet: css}
-    for path in link_files:
-        content = path.read_text(encoding="utf-8")
-        updates[path] = content.replace('href: "/technology"', 'href: "/quality"')
+    if 'titleId="blog-consultation-heading"' in source and spacing in css:
+        print("The blog CTA already uses the brochure card layout.")
+        raise SystemExit(0)
+
+    old_import = 'import { ActionButton } from "@/components/buttons";'
+    if source.count(old_import) != 1:
+        raise ValueError("Could not locate the blog CTA button import.")
+
+    source = source.replace(
+        old_import, 'import { NavyCtaCard } from "@/components/common/NavyCtaCard";', 1
+    )
+
+    start = source.index("      {/* Bottom Advisory Banner")
+    end = source.index("\n    </div>", start)
+    source = source[:start] + banner.rstrip("\n") + source[end:]
+
+    start = css.rindex("/*", 0, css.index(".bottomCtaWrapper {"))
+    end = css.rindex("/*", start, css.index("Responsive Breakpoints", start))
+    css = css[:start] + spacing + css[end:]
 
 except (OSError, ValueError) as error:
-    raise SystemExit(f"Could not update Journey and Technology. {error}") from None
+    raise SystemExit(f"Could not update the blog CTA. {error}") from None
 
-for path, content in updates.items():
-    if content != path.read_text(encoding="utf-8"):
-        path.write_text(content, encoding="utf-8")
-        print(f"Updated {path}")
-
-if route.is_file():
-    route.unlink()
-    print(f"Removed {route}")
+for path, content in ((component, source), (stylesheet, css)):
+    path.write_text(content, encoding="utf-8")
+    print(f"Updated {path}")
