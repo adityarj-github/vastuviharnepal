@@ -1,0 +1,126 @@
+.viewport {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000000 8%,
+    #000000 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000000 8%,
+    #000000 92%,
+    transparent 100%
+  );
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+  padding-block: 0.35rem;
+  color: var(--color-primary-dark, #011c5b);
+  transition: color 220ms ease;
+}
+
+.iconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 9999px;
+  background-color: rgba(8, 170, 236, 0.08);
+  color: var(--color-primary, #08aaec);
+  flex-shrink: 0;
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    transform 220ms ease;
+}
+
+.label {
+  font-family: var(--font-involve), var(--font-switzer), sans-serif;
+  font-size: clamp(0.95rem, 1.35vw, 1.125rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-primary-dark, #011c5b);
+  white-space: nowrap;
+  line-height: 1.2;
+  transition: color 220ms ease;
+}
+
+.item:hover .iconWrap {
+  background-color: rgba(8, 170, 236, 0.15);
+  color: #08aaec;
+  transform: translateY(-1px);
+}
+
+.item:hover .label {
+  color: var(--color-primary, #08aaec);
+}
+
+.reducedList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem 2rem;
+  padding-inline: var(--content-padding, 1.25rem);
+}
+
+@media (max-width: 1024px) {
+  .item {
+    gap: 0.65rem;
+  }
+
+  .iconWrap {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .viewport {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000000 6%,
+      #000000 94%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000000 6%,
+      #000000 94%,
+      transparent 100%
+    );
+  }
+
+  .item {
+    gap: 0.55rem;
+  }
+
+  .iconWrap {
+    width: 1.95rem;
+    height: 1.95rem;
+  }
+
+  .label {
+    font-size: 0.92rem;
+  }
+}

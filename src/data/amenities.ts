@@ -1,16 +1,34 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  Baby,
+  Compass,
+  Droplets,
+  Fence,
+  Flower2,
+  ShieldCheck,
+  ShoppingBag,
+  Trees,
+  Users,
+  Waves,
+  Zap,
+} from "lucide-react";
+
 export interface AmenityItem {
+  id: string;
   name: string;
-  src?: string;
-  alt?: string;
+  icon: LucideIcon;
 }
 
 export const amenitiesData: AmenityItem[] = [
-  {"name": "Car Parking"},
-  {"name": "Utility Space"},
-  {"name": "Swimming Pool", "src": "/amenities/Swimming-Pool.png", "alt": "Swimming Pool"},
-  {"name": "uPVC Glazed Doors"},
-  {"name": "Gated Community", "src": "/amenities/gated-community.png", "alt": "Gated Community"},
-  {"name": "Temple"},
-  {"name": "Park", "src": "/amenities/garden.png", "alt": "Park"},
-  {"name": "Shopping Complex", "src": "/amenities/Shoping-Complex.png", "alt": "Shopping Complex"},
+  { id: "24-hours-security", name: "24 Hours Security", icon: ShieldCheck },
+  { id: "kids-play-area", name: "Kids Play Area", icon: Baby },
+  { id: "meditation-center", name: "Meditation Center", icon: Flower2 },
+  { id: "multipurpose-hall", name: "Multipurpose Hall", icon: Users },
+  { id: "shopping-complex", name: "Shopping Complex", icon: ShoppingBag },
+  { id: "swimming-pool", name: "Swimming Pool", icon: Waves },
+  { id: "vastu-shastra", name: "Vastu Shastra", icon: Compass },
+  { id: "water-supply", name: "Water Supply", icon: Droplets },
+  { id: "landscaped-gardens", name: "Landscaped Gardens", icon: Trees },
+  { id: "gated-community", name: "Gated Community", icon: Fence },
+  { id: "generator-supply", name: "Generator Supply", icon: Zap },
 ];
