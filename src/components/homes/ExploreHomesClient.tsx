@@ -1,14 +1,12 @@
 
 "use client";
 
-import TiltedCard from "@/components/animation/TiltedCard";
-
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ModelCardImage } from "../models-page/ModelCardImage";
 import { ActionButton, IconButton } from "@/components/buttons";
 import { motionScrollBehavior } from "@/components/animation/motionPreference";
 import type { ProjectItem } from "@/data/projects";
-import { ExploreHomesShowcase, ModelExploreButton, ShowcaseArrow } from "./ExploreHomesShowcase";
+import { ExploreHomesShowcase, HomeModelFrame, ModelExploreButton, ShowcaseArrow } from "./ExploreHomesShowcase";
 import styles from "./ExploreHomes.module.css";
 
 interface ExploreHomesClientProps {
@@ -20,7 +18,11 @@ export function ExploreHomesClient({ projects }: ExploreHomesClientProps) {
     const gridRef = useRef<HTMLDivElement>(null);
     const [isVisible, setIsVisible] = useState(false);
 
-    const [railIndex, setRailIndex] = useState(0);
+    const [railWindow, setRailWindow] = useState(() => {
+        const index = Math.min(2, Math.max(0, projects.length - 1));
+        return { index, first: Math.max(0, index - 1), last: index + 1 };
+    });
+    const railIndex = railWindow.index;
 
     function scrollModels(direction?: -1 | 1) {
         const grid = gridRef.current;
@@ -33,7 +35,11 @@ export function ExploreHomesClient({ projects }: ExploreHomesClientProps) {
 
         const index = Math.round(grid.scrollLeft / step);
         if (direction === undefined) {
-            setRailIndex(index);
+            setRailWindow((current) => current.index === index ? current : {
+                index,
+                first: Math.min(current.first, index - 1),
+                last: Math.max(current.last, index + 1),
+            });
         } else {
             grid.scrollTo({ left: (index + direction) * step, behavior: motionScrollBehavior() });
         }
@@ -43,7 +49,7 @@ export function ExploreHomesClient({ projects }: ExploreHomesClientProps) {
     useLayoutEffect(() => {
         const grid = gridRef.current;
         if (!grid) return;
-        const mobile = window.matchMedia("(max-width: 820px)");
+        const mobile = window.matchMedia("(max-width: 1120px)");
 
         function centerInitialModel() {
             if (!mobile.matches || !grid || grid.scrollLeft > 1) return;
@@ -53,7 +59,6 @@ export function ExploreHomesClient({ projects }: ExploreHomesClientProps) {
 
             const index = Math.min(2, grid.childElementCount - 1);
             grid.scrollLeft = index * (second.offsetLeft - first.offsetLeft);
-            setRailIndex(index);
         }
 
         centerInitialModel();
@@ -269,20 +274,7 @@ export function ExploreHomesClient({ projects }: ExploreHomesClientProps) {
                                     data-rail-side={index === railIndex ? "active" : index < railIndex ? "before" : "after"}
                                     className={styles.card}
                                 >
-                                    <TiltedCard
-                                        containerWidth="100%"
-                                        containerHeight="100%"
-                                        imageWidth="100%"
-                                        imageHeight="100%"
-                                        radius={26}
-                                        rotateAmplitude={10}
-                                        scaleOnHover={1.03}
-                                        glare={0}
-                                        shadow={0}
-                                        showTooltip={false}
-                                        intro={false}
-                                        className={styles.tiltedCard}
-                                    >
+                                    <HomeModelFrame radius={26} amplitude={10}>
                                         <div className={styles.cardInner}>
                                             <div className={styles.meta}>
                                                 <div className={styles.headerRow}>
@@ -296,37 +288,38 @@ export function ExploreHomesClient({ projects }: ExploreHomesClientProps) {
                                                 <ModelExploreButton project={project} />
                                             </div>
 
-                                            <ModelCardImage
-                                              src={project.gallery[0]}
-                                              alt={project.name}
-                                              sizes="(max-width: 565px) 67vw, (max-width: 820px) 368px, 512px"
-                                              className={styles.imageWrap}
-                                              imageClassName={styles.image}
-                                            >
-                                                {badgeLabel && (
-                                                    <span className={styles.badge}>
-                                                        <svg
-                                                            className={styles.badgeIcon}
-                                                            viewBox="0 0 24 24"
-                                                            width="15"
-                                                            height="15"
-                                                            fill="none"
-                                                            stroke="currentColor"
-                                                            strokeWidth="1.9"
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                            aria-hidden="true"
-                                                        >
-                                                            <path d="M3 10.5 12 3l9 7.5" />
-                                                            <path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5" />
-                                                            <path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6" />
-                                                        </svg>
-                                                        <span>{badgeLabel}</span>
-                                                    </span>
-                                                )}
-                                            </ModelCardImage>
+                                            {index >= railWindow.first && index <= railWindow.last && (
+                                                <ModelCardImage
+                                                  src={project.gallery[0]}
+                                                  alt={project.name}
+                                                  sizes="(max-width: 550px) 67vw, 368px"
+                                                  className={styles.imageWrap}
+                                                  imageClassName={styles.image}
+                                                />
+                                            )}
+                                            {badgeLabel && (
+                                                <span className={styles.badge}>
+                                                    <svg
+                                                        className={styles.badgeIcon}
+                                                        viewBox="0 0 24 24"
+                                                        width="15"
+                                                        height="15"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        strokeWidth="1.9"
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        aria-hidden="true"
+                                                    >
+                                                        <path d="M3 10.5 12 3l9 7.5" />
+                                                        <path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5" />
+                                                        <path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6" />
+                                                    </svg>
+                                                    <span>{badgeLabel}</span>
+                                                </span>
+                                            )}
                                         </div>
-                                    </TiltedCard>
+                                    </HomeModelFrame>
                                 </article>
                             );
                         })}

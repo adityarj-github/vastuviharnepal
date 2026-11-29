@@ -1,11 +1,50 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
-import TiltedCard from "@/components/animation/TiltedCard";
+import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { ActionButton, IconButton } from "@/components/buttons";
 import type { ProjectItem } from "@/data/projects";
 import { ModelCardImage } from "../models-page/ModelCardImage";
 import styles from "./ExploreHomes.module.css";
+
+let hoverPreference: MediaQueryList | undefined;
+
+export function HomeModelFrame({ children, radius, amplitude }: {
+  children: ReactNode;
+  radius: number;
+  amplitude: number;
+}) {
+  const bounds = useRef<DOMRect | null>(null);
+
+  function tilt(event: PointerEvent<HTMLElement>) {
+    if (event.pointerType !== "mouse") return;
+    hoverPreference ??= window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    if (!hoverPreference.matches) return;
+
+    const card = event.currentTarget;
+    const rect = bounds.current ??= card.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+    card.style.setProperty("--model-tilt-x", `${(1 - 2 * y) * amplitude}deg`);
+    card.style.setProperty("--model-tilt-y", `${(2 * x - 1) * amplitude}deg`);
+    if (!card.hasAttribute("data-model-tilt")) card.setAttribute("data-model-tilt", "");
+  }
+
+  function release(event: PointerEvent<HTMLElement>) {
+    bounds.current = null;
+    event.currentTarget.removeAttribute("data-model-tilt");
+  }
+
+  return (
+    <figure className={`${styles.tiltedCard} ${styles.modelFrame}`}
+      onPointerEnter={tilt} onPointerMove={tilt} onPointerLeave={release} onPointerCancel={release}>
+      <div className={styles.modelFrameInner} style={{ borderRadius: radius }}>
+        {children}
+      </div>
+    </figure>
+  );
+}
 
 export function ShowcaseArrow({ previous = false }: { previous?: boolean }) {
   return (
@@ -21,6 +60,7 @@ export function ModelExploreButton({ project }: { project: ProjectItem }) {
       className={styles.modelArrow}
       ariaLabel={`Explore ${project.name}`}
       href={`/models/${project.slug}`}
+      prefetch={false}
       icon={<ShowcaseArrow />}
     />
   );
@@ -53,12 +93,7 @@ export function ExploreHomesShowcase({ projects }: { projects: ProjectItem[] }) 
               data-slot={offset}
               style={{ "--slot": offset, "--scale": 1 - depth * 0.06, "--layer": 3 - depth } as CSSProperties}
             >
-              <TiltedCard
-                containerWidth="100%" containerHeight="100%"
-                imageWidth="100%" imageHeight="100%" radius={22}
-                rotateAmplitude={6} scaleOnHover={1.015} glare={0} shadow={0}
-                showTooltip={false} intro={false} className={styles.tiltedCard}
-              >
+              <HomeModelFrame radius={22} amplitude={6}>
                 <div className={styles.showcaseFace}>
                   <ModelCardImage
                     src={project.gallery[0]} alt={project.name}
@@ -74,7 +109,7 @@ export function ExploreHomesShowcase({ projects }: { projects: ProjectItem[] }) 
                     <ModelExploreButton project={project} />
                   </div>
                 </div>
-              </TiltedCard>
+              </HomeModelFrame>
             </article>
           );
         })}

@@ -5,12 +5,13 @@
 .section {
     position: relative;
     isolation: isolate;
-    overflow: hidden;
+    /* overflow: hidden; */
 
     color: #000000;
     padding-block: clamp(4rem, 8vw, 7rem);
 
     background: #f4f4f4;
+    margin-bottom: 40px;
 }
 
 /* =========================================
@@ -398,90 +399,88 @@
 
 /* Model photo overlay */
 .cardInner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  isolation: isolate;
-  overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    isolation: isolate;
+    overflow: hidden;
 }
 
 .cardInner::before {
-  content: "";
-  grid-area: 1 / 1;
-  width: 100%;
-  aspect-ratio: 4 / 3.35;
+    content: "";
+    grid-area: 1 / 1;
+    width: 100%;
+    aspect-ratio: 4 / 3.35;
 }
 
 .cardInner .imageWrap {
-  grid-area: 1 / 1 / 3 / 2;
-  min-height: 0;
-  aspect-ratio: auto;
-  border-radius: 0;
+    grid-area: 1 / 1 / 3 / 2;
+    min-height: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
 }
 
 .meta {
-  grid-area: 2 / 1;
-  position: relative;
-  z-index: 2;
-  pointer-events: none;
+    grid-area: 2 / 1;
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
 }
 
 .meta::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -2.35rem 0 0;
-  background: linear-gradient(
-    to top,
-    rgb(4 15 34 / 0.88),
-    rgb(4 15 34 / 0.7) 58%,
-    transparent
-  );
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -2.35rem 0 0;
+    background: linear-gradient(to top,
+            rgb(4 15 34 / 0.88),
+            rgb(4 15 34 / 0.7) 58%,
+            transparent);
 }
 
 .cardInner .name {
-  color: #fff;
+    color: #fff;
 }
 
 .cardInner .price {
-  color: #eef4ff;
+    color: #eef4ff;
 }
 
 .cardInner .badge {
-  top: 14px;
-  bottom: auto;
+    top: 14px;
+    bottom: auto;
 }
 
 .cardInner {
-  padding: 0;
-  border: 0;
+    padding: 0;
+    border: 0;
 }
 
 .meta {
-  padding: 0.95rem 1rem;
+    padding: 0.95rem 1rem;
 }
 
 /* Model card hover without glare */
 .tiltedCard {
-  flex: 1;
-  --tc-rim-color: transparent;
-  --tc-rim-light: transparent;
+    flex: 1;
+    --tc-rim-color: transparent;
+    --tc-rim-light: transparent;
 }
 
 .image {
-  transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card:hover .image {
-  transform: scale(1.05);
+    transform: scale(1.05);
 }
 
 .cardInner .name {
-  transition: color var(--transition-fast, 180ms ease);
+    transition: color var(--transition-fast, 180ms ease);
 }
 
 .card:hover .name {
-  color: #8bddff;
+    color: #8bddff;
 }
 
 .showcase {
@@ -489,15 +488,30 @@
 }
 
 @media (width > 1120px) {
-    .section { background: #fff; }
+    .section {
+        background: #fff;
+    }
 
     .section .content {
         max-width: none;
         padding-inline: clamp(0.75rem, 1.4vw, 1.5rem);
     }
-    .header { justify-content: center; margin-bottom: clamp(1.5rem, 3vw, 2.75rem); }
-    .headerLeft { align-items: center; text-align: center; }
-    .header .buttonReveal, .grid { display: none; }
+
+    .header {
+        justify-content: center;
+        margin-bottom: clamp(1.5rem, 3vw, 2.75rem);
+    }
+
+    .headerLeft {
+        align-items: center;
+        text-align: center;
+    }
+
+    .header .buttonReveal,
+    .grid {
+        display: none;
+    }
+
     .showcase {
         display: block;
         container-type: inline-size;
@@ -522,7 +536,9 @@
         transition: transform 440ms cubic-bezier(.22, 1, .36, 1);
     }
 
-    .showcaseCard:focus-within { z-index: 5; }
+    .showcaseCard:focus-within {
+        z-index: 5;
+    }
 
     .showcaseFace {
         position: absolute;
@@ -534,7 +550,8 @@
         color: #fff;
     }
 
-    .showcasePhoto, .showcaseFace::after {
+    .showcasePhoto,
+    .showcaseFace::after {
         position: absolute;
         inset: 0;
     }
@@ -557,8 +574,15 @@
     }
 
     /* Keep the details inside the exposed part of each overlapping card. */
-    .showcaseCard[data-slot="-1"], .showcaseCard[data-slot="1"] { --covered-edge: 20%; }
-    .showcaseCard[data-slot="-2"], .showcaseCard[data-slot="2"] { --covered-edge: 14.5%; }
+    .showcaseCard[data-slot="-1"],
+    .showcaseCard[data-slot="1"] {
+        --covered-edge: 20%;
+    }
+
+    .showcaseCard[data-slot="-2"],
+    .showcaseCard[data-slot="2"] {
+        --covered-edge: 14.5%;
+    }
 
     .showcaseCard[data-slot^="-"] .showcaseDetails {
         padding-inline-end: calc(var(--detail-padding) + var(--covered-edge));
@@ -584,9 +608,14 @@
         gap: .2rem;
     }
 
-    .showcaseDetails .price { color: #e3efff; }
+    .showcaseDetails .price {
+        color: #e3efff;
+    }
 
-    .showcaseFace .badge { z-index: 2; }
+    .showcaseFace .badge {
+        z-index: 2;
+    }
+
     .showcaseCard:is([data-slot="1"], [data-slot="2"]) .badge {
         left: auto;
         right: 12px;
@@ -606,11 +635,15 @@
         color: var(--color-primary-dark);
     }
 
-    .showcase .showcaseArrow:hover { background: #e3f3ff; }
+    .showcase .showcaseArrow:hover {
+        background: #e3f3ff;
+    }
 }
 
 @media (width > 1120px) and (prefers-reduced-motion: reduce) {
-    .showcaseCard { transition: none; }
+    .showcaseCard {
+        transition: none;
+    }
 }
 
 .compactModels {
@@ -657,7 +690,9 @@
         border-radius: 20px;
     }
 
-    .compactModels .cardInner::before { aspect-ratio: 16 / 9; }
+    .compactModels .cardInner::before {
+        aspect-ratio: 16 / 9;
+    }
 
     .railControls {
         display: flex;
@@ -694,8 +729,13 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .modelArrow svg { transition: transform var(--transition-base); }
-    .modelArrow:hover svg { transform: rotate(0deg); }
+    .modelArrow svg {
+        transition: transform var(--transition-base);
+    }
+
+    .modelArrow:hover svg {
+        transform: rotate(0deg);
+    }
 }
 
 .showcase .modelArrow:hover,
@@ -717,8 +757,9 @@
     display: none;
 }
 
-@media (max-width: 820px) {
+@media (max-width: 1120px) {
     .header {
+        justify-content: center;
         align-items: center;
         margin-bottom: 1.5rem;
     }
@@ -728,7 +769,9 @@
         text-align: center;
     }
 
-    .header .buttonReveal { display: none; }
+    .header .buttonReveal {
+        display: none;
+    }
 
     .compactModels .grid {
         --model-card-width: min(67cqi, 23rem);
@@ -739,7 +782,9 @@
         height: calc(var(--model-card-width) * 1.27);
     }
 
-    .compactModels .cardInner::before { display: none; }
+    .compactModels .cardInner::before {
+        display: none;
+    }
 
     .compactModels .card .tiltedCard {
         scale: .82;
@@ -754,7 +799,9 @@
         scale: 1;
     }
 
-    .railExplore { display: inline-flex; }
+    .railExplore {
+        display: inline-flex;
+    }
 
     .railControls {
         align-items: center;
@@ -768,7 +815,7 @@
     }
 }
 
-@media (max-width: 820px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 1120px) and (prefers-reduced-motion: no-preference) {
     .compactModels .card .tiltedCard {
         transition: scale 300ms cubic-bezier(.22, 1, .36, 1);
     }
@@ -779,13 +826,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .stage[data-model-intro-pending]:not(:focus-within) > article,
-    .grid[data-model-intro-pending]:not(:focus-within) > article {
+
+    .stage[data-model-intro-pending]:not(:focus-within)>article,
+    .grid[data-model-intro-pending]:not(:focus-within)>article {
         opacity: 0;
     }
 }
 
-@media (max-width: 820px) {
+@media (max-width: 1120px) {
     .section {
         background: transparent;
         padding: 0;
@@ -797,7 +845,41 @@
         padding-inline: 0;
     }
 
-    .compactModels { width: 100%; }
+    .compactModels {
+        width: 100%;
+    }
 
-    .compactModels .grid { padding-block: 0; }
+    .compactModels .grid {
+        padding-block: 0;
+    }
+}
+
+.modelFrame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    perspective: 800px;
+}
+
+.modelFrameInner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.compactModels .cardInner {
+    position: relative;
+    background-color: #0c2543;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .modelFrameInner {
+        transition: transform 170ms ease-out;
+    }
+
+    .modelFrame[data-model-tilt] .modelFrameInner {
+        transform: rotateX(var(--model-tilt-x)) rotateY(var(--model-tilt-y)) scale(1.02);
+    }
 }

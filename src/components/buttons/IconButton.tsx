@@ -7,12 +7,14 @@ interface IconButtonProps
   icon: ReactNode;
   ariaLabel: string;
   href?: string;
+  prefetch?: boolean;
 }
 
 export function IconButton({
   icon,
   ariaLabel,
   href,
+  prefetch,
   className = "",
   type = "button",
   ...props
@@ -23,6 +25,7 @@ export function IconButton({
     return (
       <Link
         href={href}
+        prefetch={prefetch}
         aria-label={ariaLabel}
         className={`${styles.iconBtn} ${className}`}
       >
