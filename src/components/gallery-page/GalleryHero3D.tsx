@@ -6,33 +6,47 @@ import * as THREE from "three";
 import { Canvas, type RootState } from "@react-three/fiber";
 import styles from "./GalleryHero3D.module.css";
 import {
+  buildDynamicExhibitionLayout,
   DEFAULT_GALLERY_PHOTOS,
+  MAIN_WALL_SLOTS,
+  type CircularFrameSlot,
+  type DynamicExhibitionLayout,
   type GalleryPhotoItem,
 } from "./galleryWallFrames";
+import type { ExhibitionCategoryDTO } from "@/lib/exhibition-categories";
 import { CAMERA_STOPS, type CameraStop } from "./gallery3d/constants";
 import { createGalleryTextureSet, type GalleryTextureSet } from "./gallery3d/textures";
 import { GalleryRoom } from "./gallery3d/GalleryRoom";
 import { GalleryFloor } from "./gallery3d/GalleryFloor";
 import { GalleryCeiling } from "./gallery3d/GalleryCeiling";
 import { GalleryCentralSeating } from "./gallery3d/GalleryCentralSeating";
-import { CIRCULAR_FRAME_SLOTS, GalleryFrames } from "./gallery3d/GalleryFrames";
+import { GalleryFrames } from "./gallery3d/GalleryFrames";
+import { CategorySignage } from "./gallery3d/CategorySignage";
 import { GalleryLighting } from "./gallery3d/GalleryLighting";
 import { GalleryPlants } from "./gallery3d/GalleryPlants";
 import { GalleryCamera, type CameraTargetState } from "./gallery3d/GalleryCamera";
 import { GalleryFallback } from "./gallery3d/GalleryFallback";
 
-export { DEFAULT_GALLERY_PHOTOS, WALL_SLOTS } from "./galleryWallFrames";
+export {
+  CIRCULAR_FRAME_SLOTS,
+  DEFAULT_GALLERY_PHOTOS,
+  WALL_SLOTS,
+} from "./galleryWallFrames";
 export type { GalleryPhotoItem, WallSlotConfig } from "./galleryWallFrames";
 
 const Scene = React.memo(function Scene({
-  photos,
+  mainPhotos,
+  dynamicFrames,
+  layout,
   onSelectPhoto,
   targetRef,
   followPointerRef,
   isMobile,
   textures,
 }: {
-  photos: GalleryPhotoItem[];
+  mainPhotos: GalleryPhotoItem[];
+  dynamicFrames: { slot: CircularFrameSlot; photo: GalleryPhotoItem; index: number }[];
+  layout: DynamicExhibitionLayout;
   onSelectPhoto: (item: GalleryPhotoItem, index: number) => void;
   targetRef: { readonly current: CameraTargetState };
   followPointerRef: { current: boolean };
@@ -43,13 +57,26 @@ const Scene = React.memo(function Scene({
     <>
       <color attach="background" args={["#1A1511"]} />
       <GalleryLighting isMobile={isMobile} />
-      <GalleryRoom textures={textures} isMobile={isMobile} />
+      <GalleryRoom
+        textures={textures}
+        isMobile={isMobile}
+        pierAnglesPhi={layout.pierAnglesPhi}
+      />
       <GalleryFloor textures={textures} isMobile={isMobile} />
       <GalleryCeiling isMobile={isMobile} />
       <GalleryCentralSeating textures={textures} isMobile={isMobile} />
-      <GalleryPlants isMobile={isMobile} />
+      <GalleryPlants isMobile={isMobile} azimuths={layout.plantAzimuths} />
+      {layout.categoryBays.map((bay) => (
+        <CategorySignage
+          key={bay.category.id}
+          title={bay.category.name}
+          angle={bay.signageAngle}
+          maxWidth={Math.min(2.45, Math.max(1.6, bay.usableSpan * 5.2))}
+        />
+      ))}
       <GalleryFrames
-        photos={photos}
+        photos={mainPhotos}
+        dynamicFrames={dynamicFrames}
         onSelectPhoto={onSelectPhoto}
         textures={textures}
       />
@@ -75,6 +102,7 @@ export function GalleryHeroSkeleton() {
 interface GalleryHero3DProps {
   items?: GalleryPhotoItem[];
   extraPhotos?: GalleryPhotoItem[];
+  categories?: ExhibitionCategoryDTO[];
   isMobile?: boolean;
 }
 
@@ -92,7 +120,7 @@ function checkWebGLSupport(): boolean {
 
 export default function GalleryHero3D({
   items,
-  extraPhotos,
+  categories = [],
   isMobile = false,
 }: GalleryHero3DProps) {
   const initialStop = CAMERA_STOPS[0];
@@ -128,18 +156,50 @@ export default function GalleryHero3D({
     [webglSupported]
   );
 
-  // Merge primary 13 admin-editable slots with additional real Vastu Vihar photos for 360° coverage
-  const exhibitionPhotos = useMemo(() => {
-    const primary = items && items.length > 0 ? items : DEFAULT_GALLERY_PHOTOS;
-    const seenUrls = new Set(primary.map((p) => p.url));
-    const extras = (extraPhotos ?? []).filter((p) => {
-      if (seenUrls.has(p.url)) return false;
-      seenUrls.add(p.url);
-      return true;
+  // Protected Main Exhibition Wall (7 frames)
+  const mainPhotos = useMemo(
+    () => (items && items.length > 0 ? items.slice(0, MAIN_WALL_SLOTS.length) : DEFAULT_GALLERY_PHOTOS),
+    [items]
+  );
+
+  // Dynamic 360° category bays allocated from active database categories
+  const dynamicLayout = useMemo(
+    () => buildDynamicExhibitionLayout(categories),
+    [categories]
+  );
+
+  // Flatten all dynamic category frames with sequential lightbox indices after Main Wall
+  const { dynamicFrames, exhibitionPhotos } = useMemo(() => {
+    const combined: GalleryPhotoItem[] = [...mainPhotos];
+    const frames: { slot: CircularFrameSlot; photo: GalleryPhotoItem; index: number }[] = [];
+    for (const bay of dynamicLayout.categoryBays) {
+      for (const item of bay.frames) {
+        const idx = combined.length;
+        combined.push(item.photo);
+        frames.push({ slot: item.slot, photo: item.photo, index: idx });
+      }
+    }
+    return { dynamicFrames: frames, exhibitionPhotos: combined };
+  }, [mainPhotos, dynamicLayout]);
+
+  const cameraStops = useMemo<CameraStop[]>(() => {
+    if (dynamicLayout.categoryBays.length === 0) return CAMERA_STOPS;
+    const stops: CameraStop[] = [CAMERA_STOPS[0]];
+    const total = dynamicLayout.categoryBays.length;
+    dynamicLayout.categoryBays.forEach((bay, idx) => {
+      stops.push({
+        id: bay.category.slug,
+        label: bay.category.name,
+        progressLabel: `${Math.round(((idx + 1) / (total + 1)) * 100)}%`,
+        angle: bay.centerAngle,
+        radius: 5.9,
+        height: 1.55,
+        lookRadius: 9.5,
+        lookHeight: 1.75,
+      });
     });
-    const combined = [...primary, ...extras];
-    return combined.slice(0, CIRCULAR_FRAME_SLOTS.length);
-  }, [items, extraPhotos]);
+    return stops;
+  }, [dynamicLayout]);
 
   const selectedPhoto =
     selectedIndex !== null ? exhibitionPhotos[selectedIndex] ?? null : null;
@@ -179,10 +239,10 @@ export default function GalleryHero3D({
     (index: number) => {
       manualOverrideRef.current = true;
       setShowTutorial(false);
-      const clamped = (index + CAMERA_STOPS.length) % CAMERA_STOPS.length;
-      applyStop(CAMERA_STOPS[clamped], clamped);
+      const clamped = (index + cameraStops.length) % cameraStops.length;
+      applyStop(cameraStops[clamped], clamped);
     },
-    [applyStop]
+    [applyStop, cameraStops]
   );
 
   // Subtle scroll-driven camera tour while scrolling past the hero (before manual drag/click)
@@ -387,7 +447,9 @@ export default function GalleryHero3D({
               dpr={dpr}
             >
               <Scene
-                photos={exhibitionPhotos}
+                mainPhotos={mainPhotos}
+                dynamicFrames={dynamicFrames}
+                layout={dynamicLayout}
                 onSelectPhoto={selectPhoto}
                 targetRef={targetRef}
                 followPointerRef={followPointer}

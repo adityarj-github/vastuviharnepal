@@ -3,247 +3,19 @@
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
-import { WALL_SLOTS, type GalleryPhotoItem } from "../galleryWallFrames";
+import {
+  CIRCULAR_FRAME_SLOTS,
+  FRAME_SPECS,
+  type CircularFrameSlot,
+  type FrameFinish,
+  type FrameStyle,
+  type GalleryPhotoItem,
+} from "../galleryWallFrames";
 import { GALLERY_DIMS } from "./constants";
 import type { GalleryTextureSet } from "./textures";
 
-export type FrameStyle = "large" | "medium" | "small";
-export type FrameFinish = "bronze" | "walnut" | "matteBlack";
-
-export interface CircularFrameSlot {
-  id: string;
-  zone: "main" | "awards" | "events" | "community" | "media";
-  /** Angle around the circular wall in radians (0 = -Z front center, +clockwise viewed from top). */
-  angle: number;
-  /** Vertical center height in meters. */
-  height: number;
-  /** [width, height] in meters. */
-  size: [number, number];
-  style: FrameStyle;
-  finish: FrameFinish;
-}
-
-interface FrameStyleSpec {
-  outerWidth: number;
-  outerDepth: number;
-  bevelInset: number;
-  trimWidth: number;
-  ledThickness: number;
-  recessDepth: number;
-  hasSconce: boolean;
-}
-
-const FRAME_SPECS: Record<FrameStyle, FrameStyleSpec> = {
-  large: {
-    outerWidth: 0.085,
-    outerDepth: 0.095,
-    bevelInset: 0.018,
-    trimWidth: 0.018,
-    ledThickness: 0.012,
-    recessDepth: 0.032,
-    hasSconce: true,
-  },
-  medium: {
-    outerWidth: 0.065,
-    outerDepth: 0.075,
-    bevelInset: 0.014,
-    trimWidth: 0.014,
-    ledThickness: 0.01,
-    recessDepth: 0.025,
-    hasSconce: true,
-  },
-  small: {
-    outerWidth: 0.048,
-    outerDepth: 0.058,
-    bevelInset: 0.01,
-    trimWidth: 0.011,
-    ledThickness: 0.008,
-    recessDepth: 0.02,
-    hasSconce: false,
-  },
-};
-
-interface BayColumnItem {
-  id: string;
-  height: number;
-  size: [number, number];
-  style: FrameStyle;
-  finish: FrameFinish;
-}
-
-interface BaySpec {
-  zone: CircularFrameSlot["zone"];
-  /** Usable azimuth range [phiStart, phiEnd] clear of piers, slats, and title plaque. */
-  phiStart: number;
-  phiEnd: number;
-  columns: BayColumnItem[][];
-}
-
-/**
- * Computes evenly spaced, non-overlapping angular positions for each column
- * inside a curved exhibition bay using its actual arc length at frameMountRadius.
- */
-function buildCircularBaySlots(bays: BaySpec[]): CircularFrameSlot[] {
-  const slots: CircularFrameSlot[] = [];
-  const r = GALLERY_DIMS.frameMountRadius;
-
-  for (const bay of bays) {
-    const colWidthsRad = bay.columns.map((col) => {
-      const maxW = Math.max(...col.map((item) => item.size[0]));
-      return maxW / r;
-    });
-    const totalFramesRad = colWidthsRad.reduce((sum, w) => sum + w, 0);
-    const usableSpan = bay.phiEnd - bay.phiStart;
-    const gapRad = Math.max(
-      0.025,
-      (usableSpan - totalFramesRad) / (bay.columns.length + 1)
-    );
-
-    let cursor = bay.phiStart + gapRad;
-    bay.columns.forEach((col, colIdx) => {
-      const colW = colWidthsRad[colIdx];
-      const angle = cursor + colW / 2;
-      for (const item of col) {
-        slots.push({
-          id: item.id,
-          zone: bay.zone,
-          angle,
-          height: item.height,
-          size: item.size,
-          style: item.style,
-          finish: item.finish,
-        });
-      }
-      cursor += colW + gapRad;
-    });
-  }
-
-  return slots;
-}
-
-const EXHIBITION_BAYS: BaySpec[] = [
-  // ── Bay 1: Main Achievement Wall (symmetric between Pier A [-0.595] & Pier B [+0.595])
-  {
-    zone: "main",
-    phiStart: -0.52,
-    phiEnd: 0.52,
-    columns: [
-      [
-        { id: "main-accent-left", height: 1.82, size: [1.28, 2.05], style: "medium", finish: "bronze" },
-      ],
-      [
-        { id: "center-left-top", height: 2.38, size: [1.65, 1.08], style: "medium", finish: "walnut" },
-        { id: "center-left-bottom", height: 1.16, size: [1.65, 1.08], style: "medium", finish: "walnut" },
-      ],
-      [
-        { id: "center-hero", height: 1.82, size: [2.35, 2.55], style: "large", finish: "bronze" },
-      ],
-      [
-        { id: "center-right-top", height: 2.38, size: [1.65, 1.08], style: "medium", finish: "walnut" },
-        { id: "center-right-bottom", height: 1.16, size: [1.65, 1.08], style: "medium", finish: "walnut" },
-      ],
-      [
-        { id: "main-accent-1", height: 1.82, size: [1.28, 2.05], style: "medium", finish: "bronze" },
-      ],
-    ],
-  },
-
-  // ── Bay 2: Awards & Recognition (clear of Slat B [+0.845] & Pier E [+1.835])
-  {
-    zone: "awards",
-    phiStart: 0.89,
-    phiEnd: 1.79,
-    columns: [
-      [
-        { id: "right-1", height: 1.82, size: [1.65, 2.25], style: "large", finish: "bronze" },
-      ],
-      [
-        { id: "right-2", height: 2.38, size: [1.65, 1.06], style: "medium", finish: "walnut" },
-        { id: "right-3", height: 1.16, size: [1.65, 1.06], style: "medium", finish: "walnut" },
-      ],
-      [
-        { id: "right-4", height: 1.82, size: [1.55, 2.2], style: "large", finish: "bronze" },
-      ],
-      [
-        { id: "awards-5", height: 2.36, size: [1.45, 0.98], style: "small", finish: "matteBlack" },
-        { id: "awards-6", height: 1.18, size: [1.45, 0.98], style: "small", finish: "matteBlack" },
-      ],
-    ],
-  },
-
-  // ── Bay 3: Events & Celebrations (clear of Slat E [+2.085] & Pier D [+3.438])
-  {
-    zone: "events",
-    phiStart: 2.13,
-    phiEnd: 3.38,
-    columns: [
-      [
-        { id: "left-2", height: 2.38, size: [1.7, 1.08], style: "medium", finish: "walnut" },
-        { id: "left-3", height: 1.16, size: [1.7, 1.08], style: "medium", finish: "walnut" },
-      ],
-      [
-        { id: "left-1", height: 1.82, size: [1.9, 2.25], style: "large", finish: "bronze" },
-      ],
-      [
-        { id: "events-4", height: 2.38, size: [1.75, 1.08], style: "medium", finish: "bronze" },
-        { id: "events-5", height: 1.16, size: [1.75, 1.08], style: "medium", finish: "bronze" },
-      ],
-      [
-        { id: "events-6", height: 1.82, size: [1.75, 2.25], style: "large", finish: "walnut" },
-      ],
-      [
-        { id: "events-7", height: 2.36, size: [1.55, 1.02], style: "small", finish: "matteBlack" },
-        { id: "events-8", height: 1.18, size: [1.55, 1.02], style: "small", finish: "matteBlack" },
-      ],
-    ],
-  },
-
-  // ── Bay 4: Community & Sports (clear of Pier D [-2.675] & Slat C [-1.685])
-  {
-    zone: "community",
-    phiStart: -2.63,
-    phiEnd: -1.73,
-    columns: [
-      [
-        { id: "community-1", height: 2.38, size: [1.65, 1.08], style: "medium", finish: "walnut" },
-        { id: "community-2", height: 1.16, size: [1.65, 1.08], style: "medium", finish: "walnut" },
-      ],
-      [
-        { id: "left-4", height: 1.82, size: [1.85, 2.25], style: "large", finish: "bronze" },
-      ],
-      [
-        { id: "community-3", height: 2.36, size: [1.55, 1.02], style: "small", finish: "matteBlack" },
-        { id: "community-4", height: 1.18, size: [1.55, 1.02], style: "small", finish: "matteBlack" },
-      ],
-      [
-        { id: "community-5", height: 1.82, size: [1.45, 2.05], style: "medium", finish: "bronze" },
-      ],
-    ],
-  },
-
-  // ── Bay 5: Media & Press (clear of Pier C slat [-1.3615] & Slat A [-0.845])
-  {
-    zone: "media",
-    phiStart: -1.36,
-    phiEnd: -0.89,
-    columns: [
-      [
-        { id: "media-1", height: 1.82, size: [1.5, 2.1], style: "large", finish: "bronze" },
-      ],
-      [
-        { id: "media-2", height: 2.38, size: [1.65, 1.06], style: "medium", finish: "walnut" },
-        { id: "media-3", height: 1.16, size: [1.65, 1.06], style: "medium", finish: "walnut" },
-      ],
-    ],
-  },
-];
-
-/**
- * 29 exhibition frames distributed across all 5 curved exhibition bays
- * using the actual inner wall arc geometry.
- */
-export const CIRCULAR_FRAME_SLOTS: CircularFrameSlot[] =
-  buildCircularBaySlots(EXHIBITION_BAYS);
+export { CIRCULAR_FRAME_SLOTS };
+export type { CircularFrameSlot, FrameFinish, FrameStyle };
 
 interface SharedFrameResources {
   unitBox: THREE.BoxGeometry;
@@ -738,12 +510,14 @@ function ExhibitionFrame({
 
 interface GalleryFramesProps {
   photos: GalleryPhotoItem[];
+  dynamicFrames?: { slot: CircularFrameSlot; photo: GalleryPhotoItem; index: number }[];
   onSelectPhoto: (item: GalleryPhotoItem, index: number) => void;
   textures: GalleryTextureSet | null;
 }
 
 export function GalleryFrames({
   photos,
+  dynamicFrames,
   onSelectPhoto,
   textures,
 }: GalleryFramesProps) {
@@ -759,23 +533,24 @@ export function GalleryFrames({
   }, [resources]);
 
   const frameItems = useMemo(() => {
-    const primaryBySlotId = new Map<string, { photo: GalleryPhotoItem; index: number }>();
-    WALL_SLOTS.forEach((wallSlot, idx) => {
-      if (photos[idx]) {
-        primaryBySlotId.set(wallSlot.id, { photo: photos[idx], index: idx });
+    const bySlotId = new Map<string, { photo: GalleryPhotoItem; index: number }>();
+    photos.forEach((photo, idx) => {
+      if (!bySlotId.has(photo.id)) {
+        bySlotId.set(photo.id, { photo, index: idx });
       }
     });
 
-    let nextExtraIndex = WALL_SLOTS.length;
-    return CIRCULAR_FRAME_SLOTS.map((slot) => {
-      const primary = primaryBySlotId.get(slot.id);
-      if (primary) {
-        return { slot, photo: primary.photo, index: primary.index };
+    const mainItems = CIRCULAR_FRAME_SLOTS.map((slot, slotIdx) => {
+      const matched = bySlotId.get(slot.id);
+      if (matched) {
+        return { slot, photo: matched.photo, index: matched.index };
       }
-      const idx = nextExtraIndex < photos.length ? nextExtraIndex++ : nextExtraIndex++ % photos.length;
-      return { slot, photo: photos[idx], index: idx };
+      const fallbackIdx = slotIdx % photos.length;
+      return { slot, photo: photos[fallbackIdx], index: fallbackIdx };
     });
-  }, [photos]);
+
+    return dynamicFrames ? [...mainItems, ...dynamicFrames] : mainItems;
+  }, [photos, dynamicFrames]);
 
   return (
     <group>

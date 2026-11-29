@@ -415,6 +415,63 @@ async function main() {
     console.log("✓ Seeded sample job application");
   }
 
+  // 6. Seed Default 3D Exhibition Categories (only if empty)
+  const existingCategoryCount = await prisma.exhibitionCategory.count();
+  if (existingCategoryCount === 0) {
+    const dbFolders = await prisma.galleryFolder.findMany({
+      include: { images: { orderBy: { order: "asc" } } },
+      orderBy: { order: "asc" },
+    });
+    const pool = dbFolders.flatMap((f) => [
+      { src: f.coverImage, alt: f.title, caption: f.description || null, tag: `${f.slug} ${f.category} ${f.title}`.toLowerCase() },
+      ...f.images.map((img) => ({
+        src: img.src,
+        alt: img.alt,
+        caption: img.caption || null,
+        tag: `${f.slug} ${f.category} ${img.alt} ${img.caption ?? ""}`.toLowerCase(),
+      })),
+    ]);
+
+    const defaults = [
+      { name: "Awards & Accolades", slug: "awards-accolades", description: "Awards, trophies, certificates, and business excellence milestones.", matchers: ["expo", "award", "trophy", "milestone"] },
+      { name: "Media Coverage", slug: "media-coverage", description: "Newspaper features, media interviews, press coverage, and published articles.", matchers: ["press", "media", "news", "summit"] },
+      { name: "CSR & Community", slug: "csr-community", description: "Social responsibility activities, community initiatives, and public welfare programmes.", matchers: ["tournament", "sport", "community", "csr"] },
+      { name: "Events & Celebrations", slug: "events-celebrations", description: "Corporate events, award ceremonies, company celebrations, and cultural programmes.", matchers: ["event", "celebration", "festival", "ceremony"] },
+      { name: "Site Visits", slug: "site-visits", description: "Construction site visits, project inspections, and property showcases.", matchers: ["site", "construction", "bungalow", "park"] },
+      { name: "Team & Culture", slug: "team-culture", description: "Employee activities, internal meetings, team celebrations, and company culture.", matchers: ["team", "culture", "welcome", "homeowners"] },
+    ];
+
+    const usedUrls = new Set();
+    for (let idx = 0; idx < defaults.length; idx++) {
+      const def = defaults[idx];
+      const matched = pool.filter((p) => !usedUrls.has(p.src) && def.matchers.some((m) => p.tag.includes(m)));
+      const chosen = matched.slice(0, 4);
+      chosen.forEach((c) => usedUrls.add(c.src));
+      if (chosen.length < 3) {
+        for (const p of pool) {
+          if (chosen.length >= 4) break;
+          if (!usedUrls.has(p.src)) {
+            chosen.push(p);
+            usedUrls.add(p.src);
+          }
+        }
+      }
+      await prisma.exhibitionCategory.create({
+        data: {
+          name: def.name,
+          slug: def.slug,
+          description: def.description,
+          order: idx,
+          isVisible: true,
+          photos: {
+            create: chosen.map((p, pIdx) => ({ src: p.src, alt: p.alt, caption: p.caption, order: pIdx })),
+          },
+        },
+      });
+    }
+    console.log("✓ Seeded 6 default 3D exhibition categories");
+  }
+
   console.log("🎉 Database seeding completed successfully!");
 }
 

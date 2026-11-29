@@ -6,6 +6,7 @@ import { GalleryFoldersGrid } from "@/components/gallery-page";
 import { GalleryHero3DWrapper } from "@/components/gallery-page/GalleryHero3DWrapper";
 import { resolveGalleryWallFrames } from "@/components/gallery-page/galleryWallFrames";
 import { getLiveGalleryFolders } from "@/lib/data-fetchers";
+import { getLiveExhibitionCategories } from "@/lib/exhibition-categories";
 import { prisma } from "@/lib/prisma";
 
 // Reads live content from the database (D1) on every request.
@@ -18,12 +19,13 @@ export const metadata: Metadata = {
 };
 
 export default async function GalleryPage() {
-  const [folders, wallImages] = await Promise.all([
+  const [folders, wallImages, exhibitionCategories] = await Promise.all([
     getLiveGalleryFolders(),
     prisma.galleryWallImage.findMany().catch((error: unknown) => {
       console.error("Could not read gallery wall images:", error);
       return [];
     }),
+    getLiveExhibitionCategories(),
   ]);
   const heroItems = resolveGalleryWallFrames(folders, wallImages).map(({ photo }) => photo);
   const extraPhotos = folders.flatMap((folder) =>
@@ -38,7 +40,11 @@ export default async function GalleryPage() {
   return (
     <main>
       <div className={wallStyles.pageHero}>
-        <GalleryHero3DWrapper items={heroItems} extraPhotos={extraPhotos} />
+        <GalleryHero3DWrapper
+          items={heroItems}
+          extraPhotos={extraPhotos}
+          categories={exhibitionCategories}
+        />
 
         <header className={wallStyles.heroCaption} data-motion-gallery-caption data-site-motion="off">
           <nav className={heroStyles.breadcrumbNav} aria-label="Breadcrumb">
