@@ -6,7 +6,7 @@ import { ModelCardImage } from "../models-page/ModelCardImage";
 import { ActionButton, IconButton } from "@/components/buttons";
 import { motionScrollBehavior } from "@/components/animation/motionPreference";
 import type { ProjectItem } from "@/data/projects";
-import { ExploreHomesShowcase, HomeModelFrame, ModelExploreButton, ShowcaseArrow } from "./ExploreHomesShowcase";
+import { ExploreHomesShowcase, HomeModelFrame, ModelCardArrow, ShowcaseArrow } from "./ExploreHomesShowcase";
 import styles from "./ExploreHomes.module.css";
 
 interface ExploreHomesClientProps {
@@ -274,7 +274,7 @@ export function ExploreHomesClient({ projects }: ExploreHomesClientProps) {
                                     data-rail-side={index === railIndex ? "active" : index < railIndex ? "before" : "after"}
                                     className={styles.card}
                                 >
-                                    <HomeModelFrame radius={26} amplitude={10}>
+                                    <HomeModelFrame project={project} radius={26} amplitude={10}>
                                         <div className={styles.cardInner}>
                                             <div className={styles.meta}>
                                                 <div className={styles.headerRow}>
@@ -285,7 +285,7 @@ export function ExploreHomesClient({ projects }: ExploreHomesClientProps) {
                                                         {project.price ?? "Price on Request"}
                                                     </span>
                                                 </div>
-                                                <ModelExploreButton project={project} />
+                                                <ModelCardArrow />
                                             </div>
 
                                             {index >= railWindow.first && index <= railWindow.last && (

@@ -1,14 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { ActionButton, IconButton } from "@/components/buttons";
+import buttonStyles from "@/components/buttons/Buttons.module.css";
 import type { ProjectItem } from "@/data/projects";
 import { ModelCardImage } from "../models-page/ModelCardImage";
 import styles from "./ExploreHomes.module.css";
 
 let hoverPreference: MediaQueryList | undefined;
 
-export function HomeModelFrame({ children, radius, amplitude }: {
+export function HomeModelFrame({ project, children, radius, amplitude }: {
+  project: ProjectItem;
   children: ReactNode;
   radius: number;
   amplitude: number;
@@ -39,9 +42,15 @@ export function HomeModelFrame({ children, radius, amplitude }: {
   return (
     <figure className={`${styles.tiltedCard} ${styles.modelFrame}`}
       onPointerEnter={tilt} onPointerMove={tilt} onPointerLeave={release} onPointerCancel={release}>
-      <div className={styles.modelFrameInner} style={{ borderRadius: radius }}>
+      <Link
+        href={`/models/${project.slug}`}
+        aria-label={`Explore ${project.name}`}
+        prefetch={false}
+        className={styles.modelFrameInner}
+        style={{ borderRadius: radius }}
+      >
         {children}
-      </div>
+      </Link>
     </figure>
   );
 }
@@ -54,15 +63,13 @@ export function ShowcaseArrow({ previous = false }: { previous?: boolean }) {
   );
 }
 
-export function ModelExploreButton({ project }: { project: ProjectItem }) {
+export function ModelCardArrow() {
   return (
-    <IconButton
-      className={styles.modelArrow}
-      ariaLabel={`Explore ${project.name}`}
-      href={`/models/${project.slug}`}
-      prefetch={false}
-      icon={<ShowcaseArrow />}
-    />
+    <span className={`${buttonStyles.iconBtn} ${styles.modelArrow}`} aria-hidden="true">
+      <span className={buttonStyles.iconBtnSvg}>
+        <ShowcaseArrow />
+      </span>
+    </span>
   );
 }
 
@@ -93,7 +100,7 @@ export function ExploreHomesShowcase({ projects }: { projects: ProjectItem[] }) 
               data-slot={offset}
               style={{ "--slot": offset, "--scale": 1 - depth * 0.06, "--layer": 3 - depth } as CSSProperties}
             >
-              <HomeModelFrame radius={22} amplitude={6}>
+              <HomeModelFrame project={project} radius={22} amplitude={6}>
                 <div className={styles.showcaseFace}>
                   <ModelCardImage
                     src={project.gallery[0]} alt={project.name}
@@ -106,7 +113,7 @@ export function ExploreHomesShowcase({ projects }: { projects: ProjectItem[] }) 
                       <h3 className={styles.name}>{project.name}</h3>
                       <span className={styles.price}>{project.price ?? "Price on Request"}</span>
                     </div>
-                    <ModelExploreButton project={project} />
+                    <ModelCardArrow />
                   </div>
                 </div>
               </HomeModelFrame>
