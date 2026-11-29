@@ -29,5 +29,10 @@ export const journeyData = {
       title: "Homes for Nepal",
       text: "Explore our Nepal bungalows and townships in Birtamode and Birgunj.",
     },
+    {
+      period: "Looking ahead",
+      title: "Built with care",
+      text: "Our focus is on resilient homes, using seismic design and consistent concrete formwork.",
+    },
   ] satisfies JourneyMilestone[],
 };

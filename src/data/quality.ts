@@ -8,7 +8,7 @@ export interface QualityTechItem {
 export const qualitySectionData = {
   smallHeading: "Construction Quality",
   boldDescription: "Vastu Vihar uses Quadra-Core foundations, aluminium formwork and earthquake-resistant design to build homes with safety, durability and efficient use of space in mind.",
-  cta: { label: "Explore Construction Techniques", href: "/technology" },
+  cta: { label: "Explore Construction Techniques", href: "/quality" },
   technologies: [
     {
       "id": "quadra-core",

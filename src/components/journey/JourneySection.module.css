@@ -64,7 +64,11 @@
 }
 
 .track {
-  --circle-base: clamp(13rem, 18vw, 15rem);
+  --circle-step: 1.25rem;
+  --circle-overlap: 0.9rem;
+  /* Five circles add ten size steps and subtract four overlaps. */
+  --circle-base: clamp(13rem, calc((100cqi - 8.9rem) / 5), 15rem);
+  container-type: inline-size;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -80,7 +84,7 @@
 }
 
 .circle {
-  flex: 0 0 calc(var(--circle-base) + var(--journey-step) * 1.5rem);
+  flex: 0 0 calc(var(--circle-base) + var(--journey-step) * var(--circle-step));
   aspect-ratio: 1;
   position: relative;
   display: grid;
@@ -88,7 +92,7 @@
 }
 
 .circle + .circle {
-  margin-inline-start: -0.9rem;
+  margin-inline-start: calc(-1 * var(--circle-overlap));
 }
 
 .outline {
@@ -184,7 +188,7 @@
   line-height: 1.42;
 }
 
-@media (width > 1670px) {
+@media (width >= 1800px) {
   .inner {
     grid-template-columns: auto minmax(0, 1fr);
   }
@@ -203,7 +207,7 @@
   }
 }
 
-@media (width < 1024px) {
+@media (width < 1300px) {
   .scrollHint {
     display: block;
     text-align: end;

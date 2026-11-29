@@ -51,7 +51,7 @@ export const footerData: FooterData = {
       title: "Company",
       links: [
         { label: "About Us", href: "/about" },
-        { label: "Technology & Quality", href: "/technology" },
+        { label: "Technology & Quality", href: "/quality" },
         { label: "Blog & Insights", href: "/blog" },
       ],
     },
