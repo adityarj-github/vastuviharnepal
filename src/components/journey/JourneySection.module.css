@@ -1,515 +1,266 @@
 .section {
-  background-color: var(--color-bg);
-  padding-block: clamp(3.5rem, 7vw, 6rem);
-}
-
-/* =========================================
-   Single Self-Contained Card (Liquid Background + Glassmorphism)
-   ========================================= */
-.card {
-  position: relative;
-  border-radius: 30px;
-  padding: clamp(2rem, 4.5vw, 3.75rem) clamp(1.5rem, 4.5vw, 3.75rem) clamp(1.5rem, 3vw, 2.25rem);
-  background-image: url("/hero/journey.webp");
-  background-size: cover;
+  background-color: #fff;
+  background-image:
+    radial-gradient(ellipse at top left, #f8f8f8 0%, transparent 68%),
+    linear-gradient(110deg, #fff 0%, rgb(255 255 255 / 94%) 45%, rgb(255 255 255 / 82%) 100%),
+    url("/hero/journey.webp");
   background-position: center;
-  background-repeat: no-repeat;
-  color: #ffffff;
-  overflow: hidden;
-  isolation: isolate;
+  background-size: cover;
+  color: var(--color-primary-dark);
+  padding-block: clamp(3rem, 7vw, 6rem);
 }
 
-/* Glassmorphism layer over liquid-bg below text */
-.card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(135deg,
-      rgba(1, 28, 91, 0.78) 0%,
-      rgba(0, 0, 0, 0.38) 50%,
-      rgba(1, 28, 91, 0.82) 100%);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-  pointer-events: none;
-}
-
-/* Subtle glass border */
-.card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  pointer-events: none;
-}
-
-/* =========================================
-   Desktop Grid Layout
-   ========================================= */
-.layout {
-  position: relative;
-  z-index: 2;
+.inner {
+  --journey-gutter: clamp(1rem, 4vw, 4.5rem);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  column-gap: 1.5rem;
-  row-gap: 2rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  padding-inline: var(--journey-gutter);
+}
+
+.intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.75rem;
 }
 
 .heading {
-  grid-column: 1;
-  grid-row: 1;
-  font-family: var(--font-involve), var(--font-switzer), sans-serif;
-  font-size: clamp(2.15rem, 4.4vw, 3.85rem);
-  font-weight: 500;
-  line-height: 1.05;
+  font-family: var(--font-involve), sans-serif;
+  font-size: clamp(1.8rem, 4.4vw, 3.85rem);
+  line-height: 1.06;
   letter-spacing: -0.03em;
-  color: #ffffff;
+  margin: 0;
 }
 
-.headingLine {
+.heading span {
   display: block;
 }
 
-/* Bottom-Left Pill Badge */
-.badgeBlock {
-  grid-column: 1;
-  grid-row: 2;
-  align-self: end;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding-bottom: 0.45rem;
+.badge {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: end;
+  margin: 0;
+  font-size: 0.8125rem;
 }
 
-.badgeCaption {
-  font-size: 0.78rem;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.badgeRow {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.badgePill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.42rem 1.2rem 0.42rem 0.95rem;
-  border-radius: 10px;
-  background: linear-gradient(90deg,
-      rgba(255, 255, 255, 0.34) 0%,
-      rgba(255, 255, 255, 0.16) 62%,
-      rgba(255, 255, 255, 0.04) 100%);
+.badge strong {
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.625rem;
+  background: linear-gradient(
+    90deg,
+    rgb(249 22 22 / 28%),
+    rgb(249 22 22 / 11%) 68%,
+    rgb(249 22 22 / 0%)
+  );
   font-family: var(--font-involve), sans-serif;
-  font-size: 1.38rem;
-  font-weight: 500;
-  color: #ffffff;
-  letter-spacing: -0.02em;
+  font-size: 1.5rem;
+  line-height: 1;
 }
 
-.badgeSuffix {
-  font-size: 0.78rem;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.82);
-}
-
-/* Scroll Hint Tag (Hidden on large desktop) */
-.scrollTagWrap {
+.scrollHint {
   display: none;
 }
 
-.scrollTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.72rem;
-  font-weight: 500;
-  color: #ffffff;
-  letter-spacing: 0.02em;
-}
-
-/* =========================================
-   Rising Hairline Circles
-   ========================================= */
-.circlesTrack {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: end;
-  position: relative;
+.track {
+  --circle-base: clamp(13rem, 18vw, 15rem);
   display: flex;
   align-items: flex-end;
-  justify-content: flex-end;
+  justify-content: center;
   min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: -2px;
 }
 
 .circle {
+  flex: 0 0 calc(var(--circle-base) + var(--journey-step) * 1.5rem);
+  aspect-ratio: 1;
   position: relative;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transform: scale(0.58) translateY(28px);
+  display: grid;
+  place-items: center;
+}
+
+.circle + .circle {
+  margin-inline-start: -0.9rem;
+}
+
+.outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(1 28 91 / 50%);
+  stroke-width: 1.1;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.hoverArc {
+  stroke: var(--color-primary, #08aaec);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.18 0.82;
+  stroke-dashoffset: 0.24;
   opacity: 0;
-  will-change: transform, opacity;
-  transition:
-    transform 750ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 600ms ease,
-    border-color 300ms ease,
-    background-color 300ms ease;
 }
 
-.circleVisible {
-  transform: scale(1) translateY(0);
-  opacity: 1;
+.circle::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 32% 24%, rgb(8 170 236 / 13%), transparent 72%);
+  opacity: 0;
+  pointer-events: none;
 }
 
-.circle:hover {
-  border-color: rgba(255, 255, 255, 0.82);
-  background-color: rgba(255, 255, 255, 0.08);
-  z-index: 6;
+@media (hover: hover) and (pointer: fine) {
+  .circle:not([data-journey-circle="waiting"]):hover {
+    z-index: 1;
+  }
+
+  .circle:not([data-journey-circle="waiting"]):hover::before,
+  .circle:not([data-journey-circle="waiting"]):hover .hoverArc {
+    opacity: 1;
+  }
 }
 
-.circleContent {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .circle {
+    transition: translate 280ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .circle::before {
+    transition: opacity 300ms ease;
+  }
+
+  .hoverArc {
+    transition: opacity 280ms ease, stroke-dashoffset 440ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .circle:not([data-journey-circle="waiting"]):hover {
+    translate: 0 -5px;
+  }
+
+  .circle:not([data-journey-circle="waiting"]):hover .hoverArc {
+    stroke-dashoffset: 0;
+  }
+}
+
+.copy {
   position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: grid;
   gap: 0.3rem;
   width: 72%;
-  max-height: 76%;
-  text-align: left;
-  overflow-wrap: break-word;
 }
 
-.circleYear {
-  font-family: var(--font-involve), var(--font-switzer), sans-serif;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.025em;
-  color: #ffffff;
+.copy p,
+.copy h3 {
+  margin: 0;
 }
 
-.circleText {
-  font-size: 0.68rem;
-  line-height: 1.32;
-  color: rgba(255, 255, 255, 0.9);
+.period {
+  font-family: var(--font-involve), sans-serif;
+  font-size: clamp(1.3rem, 2.05vw, 2rem);
+  line-height: 1.12;
 }
 
-/* Progressive Increasing Diameters (Sized so text never clips) */
-.circle0 {
-  width: 194px;
-  height: 194px;
-  z-index: 1;
+.copy h3 {
+  font-size: 0.9375rem;
+  line-height: 1.2;
 }
 
-.circle0 .circleYear {
-  font-size: 1.35rem;
+.copy p:not(.period) {
+  color: rgb(1 28 91 / 84%);
+  font-size: 0.8125rem;
+  line-height: 1.42;
 }
 
-.circle1 {
-  width: 214px;
-  height: 214px;
-  margin-left: -26px;
-  z-index: 2;
-}
-
-.circle1 .circleYear {
-  font-size: 1.5rem;
-}
-
-.circle2 {
-  width: 234px;
-  height: 234px;
-  margin-left: -28px;
-  z-index: 3;
-}
-
-.circle2 .circleYear {
-  font-size: 1.65rem;
-}
-
-.circle3 {
-  width: 256px;
-  height: 256px;
-  margin-left: -30px;
-  z-index: 4;
-}
-
-.circle3 .circleYear {
-  font-size: 1.82rem;
-}
-
-.circle3 .circleText {
-  font-size: 0.72rem;
-}
-
-.circle4 {
-  width: 280px;
-  height: 280px;
-  margin-left: -32px;
-  z-index: 5;
-  border-color: rgba(255, 255, 255, 0.52);
-}
-
-.circle4 .circleYear {
-  font-size: 2rem;
-}
-
-.circle4 .circleText {
-  font-size: 0.76rem;
-}
-
-/* 4-Point Sparkles on Largest Circle */
-.sparkle {
-  position: absolute;
-  color: #ffffff;
-  pointer-events: none;
-  z-index: 7;
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.65));
-}
-
-.sparkleTopRight {
-  top: 11%;
-  right: 11%;
-  width: 24px;
-  height: 24px;
-}
-
-.sparkleIntersect {
-  bottom: 20%;
-  left: -9px;
-  width: 17px;
-  height: 17px;
-  opacity: 0.9;
-}
-
-/* =========================================
-   Hairline Footer
-   ========================================= */
-.footer {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: clamp(1.5rem, 3vw, 2.25rem);
-  padding-top: 0.9rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.28);
-  font-size: 0.76rem;
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.footerRightGroup {
-  display: flex;
-  align-items: center;
-  gap: 1.75rem;
-}
-
-/* =========================================
-   Text & Badge Reveal Animations
-   ========================================= */
-.revealMask {
-  overflow: hidden;
-  padding-bottom: 0.1em;
-  margin-bottom: -0.1em;
-}
-
-.revealText {
-  display: block;
-  transform: translateY(110%);
-  opacity: 0;
-  transition:
-    transform 750ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 550ms ease;
-  will-change: transform, opacity;
-}
-
-.revealBadge {
-  transform: translateY(24px);
-  opacity: 0;
-  transition:
-    transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 550ms ease;
-}
-
-.visible .revealText,
-.visible .revealBadge {
-  transform: translateY(0);
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .card::before,
-  .card::after {
-    transform: scale(1.5);
-    filter: none;
-    opacity: 1;
-    transition: none;
+@media (width > 1670px) {
+  .inner {
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .revealText,
-  .revealBadge,
-  .circle {
-    transform: none;
-    opacity: 1;
-    transition: none;
-  }
-}
-
-/* =========================================
-   Laptop / Tablet (<= 1670px):
-   Full-width Circles Row so nothing clips or overlaps
-   ========================================= */
-@media (max-width: 1670px) {
-  .layout {
-    grid-template-columns: 1fr auto;
-    grid-template-rows: auto auto auto;
-    column-gap: 1rem;
-    row-gap: 1.5rem;
-    align-items: end;
-  }
-
-  .heading {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .badgeBlock {
-    grid-column: 2;
-    grid-row: 1;
-    align-items: flex-end;
-    text-align: right;
-    padding-bottom: 0.15rem;
-  }
-
-  .circlesTrack {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    justify-content: flex-start;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-    margin-inline: calc(clamp(1.5rem, 4.5vw, 3.75rem) * -1);
-    padding: 0.5rem clamp(1.5rem, 4.5vw, 3.75rem) 0.25rem;
-    scrollbar-width: none;
-  }
-
-  .circlesTrack::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-@media (max-width: 1180px) {
-  .scrollTagWrap {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    display: flex;
-    justify-content: flex-end;
-  }
-}
-
-/* =========================================
-   Mobile (<= 860px):
-   Single-Row Heading + Year Badge, Horizontal Scroll Circles
-   ========================================= */
-@media (max-width: 860px) {
-  .card {
-    border-radius: 24px;
-    padding: 1.5rem 1.25rem 1.25rem;
-  }
-
-  .layout {
-    column-gap: 0.75rem;
-    row-gap: 1.15rem;
-  }
-
-  .heading {
-    font-size: clamp(1.55rem, 6vw, 2.2rem);
-  }
-
-  .badgeBlock {
-    gap: 0.25rem;
-  }
-
-  .badgeCaption {
-    font-size: 0.68rem;
-  }
-
-  .badgeRow {
+  .intro {
     flex-direction: column;
-    align-items: flex-end;
-    gap: 0.2rem;
+    align-items: flex-start;
   }
 
-  .badgePill {
-    font-size: 1.05rem;
-    padding: 0.3rem 0.85rem;
+  .badge {
+    justify-items: start;
   }
 
-  .badgeSuffix {
-    font-size: 0.68rem;
+  .track {
+    justify-content: end;
+  }
+}
+
+@media (width < 1024px) {
+  .scrollHint {
+    display: block;
+    text-align: end;
+    margin: 0;
+    font-size: 0.8125rem;
   }
 
-  .circlesTrack {
-    margin-inline: -1.25rem;
-    padding: 0.5rem 1.25rem 0.25rem;
+  .track {
+    --circle-base: 13rem;
+    overflow-x: auto;
+    justify-content: flex-start;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--journey-gutter);
+    scrollbar-width: thin;
+    scrollbar-color: rgb(1 28 91 / 36%) transparent;
+    padding: 0.25rem var(--journey-gutter) 0.875rem;
+    margin-inline: calc(-1 * var(--journey-gutter));
   }
 
-  /* Instant per-circle reveal on horizontal scroll */
   .circle {
-    transition-delay: 0ms !important;
-    scroll-snap-align: center;
+    scroll-snap-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .circle[data-journey-circle="waiting"] > * {
+    opacity: 0;
   }
 
-  .circle0 {
-    width: 186px;
-    height: 186px;
+  .circle[data-journey-circle="drawing"] {
+    --journey-delay: calc(var(--journey-step) * 80ms);
+    animation: liftJourneyCircle 650ms cubic-bezier(.22, 1, .36, 1)
+      var(--journey-delay) backwards;
   }
 
-  .circle1 {
-    width: 204px;
-    height: 204px;
-    margin-left: -18px;
+  .circle[data-journey-circle="drawing"] .outlineStroke {
+    animation: traceJourneyCircle 900ms cubic-bezier(.22, 1, .36, 1)
+      var(--journey-delay) backwards;
   }
 
-  .circle2 {
-    width: 222px;
-    height: 222px;
-    margin-left: -20px;
+  .circle[data-journey-circle="drawing"] .copy {
+    animation: revealJourneyCopy 450ms ease-out
+      calc(var(--journey-delay) + 260ms) backwards;
   }
 
-  .circle3 {
-    width: 240px;
-    height: 240px;
-    margin-left: -22px;
+  @keyframes liftJourneyCircle {
+    from { transform: translateY(12px) scale(.94); }
+    to { transform: translateY(0) scale(1); }
   }
 
-  .circle4 {
-    width: 260px;
-    height: 260px;
-    margin-left: -24px;
+  @keyframes traceJourneyCircle {
+    from { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+    to { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
   }
 
-  .circleContent {
-    width: 74%;
-  }
-
-  .circleText {
-    font-size: 0.68rem;
-  }
-
-  .footerRightGroup {
-    gap: 1rem;
+  @keyframes revealJourneyCopy {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 }

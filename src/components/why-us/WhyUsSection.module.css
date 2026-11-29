@@ -69,17 +69,18 @@
 /* 1. Deep Navy with subtle architectural grid */
 .cardNavy {
     background:
-        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(160deg, #011c5b 0%, #062b7a 100%);
+        linear-gradient(#ffffff0a 1px, #0000 1px) 0 0 / 28px 28px,
+        linear-gradient(90deg, #ffffff0a 1px, #0000 1px) 0 0 / 28px 28px,
+        linear-gradient(160deg, #5b0101 0%, #062b7a 100%) 0 0 / 100% 100%;
     background-size: 28px 28px, 28px 28px, 100% 100%;
 }
+
 
 /* 2. Primary Sky Blue with soft radial highlight */
 .cardSky {
     background:
         radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.26) 0%, transparent 45%),
-        linear-gradient(155deg, #08aaec 0%, #057eb8 100%);
+        linear-gradient(155deg, #08aaec 0%, #0841ec 100%);
 }
 
 /* 3. Minimal Light Card (#f3f3f3) */

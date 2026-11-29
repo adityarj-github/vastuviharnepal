@@ -1,38 +1,21 @@
 from pathlib import Path
 
-data = Path("src/data/about.ts")
-stylesheet = Path("src/components/home/about/AboutSection.module.css")
+path = Path("src/components/journey/JourneySection.module.css")
+selector = ".badge strong {\n"
+fade = """  padding: 0.45rem 0.9rem;
+  border-radius: 0.625rem;
+  background: linear-gradient(
+    90deg,
+    rgb(249 22 22 / 28%),
+    rgb(249 22 22 / 11%) 68%,
+    rgb(249 22 22 / 0%)
+  );
+"""
 
-labels = {
-    "Homes completed": r"Homes\ncompleted",
-    "Years Delivering Homes": r"Years of\nexperience",
-    "Founded": r"Year\nfounded",
-    "Countries": r"Countries\nserved",
-}
-
-
-def replace_once(text, old, new):
-    if new in text:
-        return text
-    if text.count(old) != 1:
-        raise ValueError(f"Expected one match for {old!r}")
-    return text.replace(old, new, 1)
-
-
-try:
-    about = data.read_text(encoding="utf-8")
-    css = stylesheet.read_text(encoding="utf-8")
-
-    for old, new in labels.items():
-        about = replace_once(about, f'label: "{old}",', f'label: "{new}",')
-
-    selector = ".statLabel {\n"
-    css = replace_once(css, selector, selector + "  white-space: pre-line;\n")
-
-except (OSError, ValueError) as error:
-    raise SystemExit(f"Could not update the home About stat labels. {error}") from None
-
-for path, content in ((data, about), (stylesheet, css)):
-    if content != path.read_text(encoding="utf-8"):
-        path.write_text(content, encoding="utf-8")
-        print(f"Updated {path}")
+css = path.read_text(encoding="utf-8")
+if selector + fade not in css:
+    if css.count(selector) != 1:
+        raise SystemExit("Could not locate the Journey year badge.")
+    css = css.replace(selector, selector + fade, 1)
+    path.write_text(css, encoding="utf-8")
+    print(f"Updated {path}")

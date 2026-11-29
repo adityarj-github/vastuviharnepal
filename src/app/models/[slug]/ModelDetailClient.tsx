@@ -316,10 +316,13 @@ export function ModelDetailClient({ project }: ModelDetailClientProps) {
             )}
           </aside>
         </div>
+      </div>
 
-
+      <div className={styles.financeBand}>
         <FinancePartners />
+      </div>
 
+      <div className="container">
         {/* Horizontal Scroll Other Models to Explore */}
         <div className={styles.revealItem} style={{ transitionDelay: "300ms" }}>
           <OtherModelsCarousel currentSlug={project.slug} />
