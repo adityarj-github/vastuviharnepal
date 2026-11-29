@@ -61,7 +61,7 @@ export interface AboutStat {
   value: number;
   suffix?: string;
   label: string;
-  icon: "home" | "trust" | "employees" | "countries";
+  icon: "home" | "trust" | "employees" | "countries" | "calendar";
 }
 
 export interface AboutSectionData {
@@ -81,26 +81,26 @@ export const aboutSectionData: AboutSectionData = {
       id: "homes",
       value: 20,
       suffix: "k+",
-      label: "Homes Completed in Eastern India",
+      label: "Homes\ncompleted",
       icon: "home",
     },
     {
       id: "years",
       value: 32,
       suffix: "+",
-      label: "Years Delivering Homes",
+      label: "Years of\nexperience",
       icon: "trust",
     },
     {
       id: "founded",
       value: 1994,
-      label: "Founded",
-      icon: "home",
+      label: "Year\nfounded",
+      icon: "calendar",
     },
     {
       id: "countries",
       value: 2,
-      label: "Countries",
+      label: "Countries\nserved",
       icon: "countries",
     },
   ],
