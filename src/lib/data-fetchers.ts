@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { galleryFolders, type GalleryFolder } from "@/data/gallery";
-import { blogPosts, type BlogPost } from "@/data/blog";
+import { blogPosts, getRecentPosts, type BlogPost, type BlogPreview } from "@/data/blog";
 import { careerPageData, type JobOpening } from "@/data/career";
 
 /**
@@ -145,11 +145,32 @@ export async function getLiveBlogPosts(): Promise<BlogPost[]> {
         };
       });
     }
+    if (await prisma.blogPost.count() > 0) return [];
   } catch (err) {
     console.error("Error fetching live blog posts, falling back to static data:", err);
   }
 
   return blogPosts;
+}
+
+export async function getHomeBlogPosts(): Promise<BlogPreview[]> {
+  try {
+    const posts = await prisma.blogPost.findMany({
+      where: { isPublished: true },
+      orderBy: [{ featured: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+      take: 3,
+      select: {
+        id: true, slug: true, title: true, category: true,
+        publishedDate: true, coverImage: true, coverImageAlt: true,
+      },
+    });
+
+    if (posts.length > 0 || await prisma.blogPost.count() > 0) return posts;
+  } catch (error) {
+    console.error("Could not load homepage articles:", error);
+  }
+
+  return getRecentPosts(3);
 }
 
 /**
@@ -161,7 +182,8 @@ export async function getLiveBlogPost(slug: string): Promise<BlogPost | null> {
       where: { slug },
     });
 
-    if (dbPost && dbPost.isPublished) {
+    if (dbPost) {
+      if (!dbPost.isPublished) return null;
       let tags: string[] = [];
       let keyTakeaways: string[] = [];
       let sections: any[] = [];

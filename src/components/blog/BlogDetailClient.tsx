@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, type FormEvent } from "react";
-import Image from "next/image";
+import { BlogImage } from "@/components/blog/BlogImage";
 import Link from "next/link";
 import { ActionButton } from "@/components/buttons";
 import type { BlogPost } from "@/data/blog";
@@ -152,7 +152,7 @@ export function BlogDetailClient({ post, relatedPosts }: BlogDetailClientProps) 
 
               {/* Cover Image */}
               <div className={styles.coverImageWrap}>
-                <Image
+                <BlogImage
                   src={post.coverImage}
                   alt={post.coverImageAlt}
                   fill
@@ -201,6 +201,19 @@ export function BlogDetailClient({ post, relatedPosts }: BlogDetailClientProps) 
                           </li>
                         ))}
                       </ul>
+                    )}
+
+                    {section.image?.src && (
+                      <figure className={styles.inlineFigure}>
+                        <BlogImage
+                          src={section.image.src}
+                          alt={section.image.alt}
+                          width={1200}
+                          height={800}
+                          sizes="(max-width: 1080px) 100vw, 880px"
+                        />
+                        {section.image.caption && <figcaption>{section.image.caption}</figcaption>}
+                      </figure>
                     )}
 
                     {section.quote && (
@@ -445,7 +458,7 @@ export function BlogDetailClient({ post, relatedPosts }: BlogDetailClientProps) 
                     >
                       <div className={styles.imageWrap}>
                         <span className={styles.badge}>{relPost.category}</span>
-                        <Image
+                        <BlogImage
                           src={relPost.coverImage}
                           alt={relPost.coverImageAlt}
                           fill

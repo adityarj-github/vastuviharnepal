@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import { BlogImage } from "@/components/blog/BlogImage";
 import Link from "next/link";
 import { NavyCtaCard } from "@/components/common/NavyCtaCard";
 import type { BlogPost } from "@/data/blog";
@@ -73,7 +73,7 @@ export function BlogPageClient({ allPosts, categories }: BlogPageClientProps) {
                 >
                   <div className={styles.imageWrap}>
                     <span className={styles.badge}>{post.category}</span>
-                    <Image
+                    <BlogImage
                       src={post.coverImage}
                       alt={post.coverImageAlt}
                       fill

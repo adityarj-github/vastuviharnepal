@@ -12,6 +12,8 @@ import { TestimonialsSection } from "@/components/testimonials/TestimonialsSecti
 import { BlogSection } from "@/components/blog/BlogSection";
 
 
+export const dynamic = "force-dynamic";
+
 export default function Home() {
   return (
     <div className={styles.page}>

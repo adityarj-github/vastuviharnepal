@@ -1,13 +1,13 @@
 "use client";
 
-import Image from "next/image";
+import { BlogImage } from "@/components/blog/BlogImage";
 import Link from "next/link";
 import { ActionButton } from "@/components/buttons";
-import type { BlogPost } from "@/data/blog";
+import type { BlogPreview } from "@/data/blog";
 import styles from "./BlogSection.module.css";
 
 interface BlogSectionClientProps {
-  posts: BlogPost[];
+  posts: BlogPreview[];
 }
 
 export function BlogSectionClient({ posts }: BlogSectionClientProps) {
@@ -40,7 +40,7 @@ export function BlogSectionClient({ posts }: BlogSectionClientProps) {
               >
                 <div className={styles.imageWrap}>
                   <span className={styles.badge}>{post.category}</span>
-                  <Image
+                  <BlogImage
                     src={post.coverImage}
                     alt={post.coverImageAlt}
                     fill
