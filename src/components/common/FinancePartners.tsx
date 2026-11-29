@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ActionButton } from "@/components/buttons";
+import { playMobileFinanceMotion } from "./financeMobileMotion";
 import styles from "./FinancePartners.module.css";
 
 export function FinancePartners() {
@@ -25,13 +26,42 @@ export function FinancePartners() {
           observer.disconnect();
         }
       },
-      { threshold: 0.15 }
+      { threshold: window.matchMedia("(max-width: 768px)").matches ? 0.06 : 0.15 }
     );
 
     observer.observe(el);
 
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const section = financeRef.current;
+    const mobile = window.matchMedia("(max-width: 768px) and (prefers-reduced-motion: no-preference)");
+    if (!isFinanceVisible || !section || !mobile.matches || !section.animate) return;
+
+    let cancelled = false;
+    let stop: (() => void) | undefined;
+    const width = window.innerWidth;
+    const cancel = () => {
+      cancelled = true;
+      stop?.();
+    };
+    const onResize = () => {
+      if (window.innerWidth !== width) cancel();
+    };
+
+    void document.fonts.ready.then(() => {
+      if (!cancelled && mobile.matches) stop = playMobileFinanceMotion(section);
+    });
+
+    mobile.addEventListener("change", cancel);
+    window.addEventListener("resize", onResize);
+    return () => {
+      mobile.removeEventListener("change", cancel);
+      window.removeEventListener("resize", onResize);
+      cancel();
+    };
+  }, [isFinanceVisible]);
 
   return (
     <section
@@ -213,127 +243,6 @@ export function FinancePartners() {
           </div>
         </div>
 
-        {/* Mobile 2-Row Up-Down Waves */}
-        <div
-          className={styles.mobilePartnersStage}
-          aria-hidden="true"
-        >
-          {/* Row 1: Five Cards */}
-          <div className={styles.mobileRowTop}>
-            <div
-              className={`${styles.imgCard} ${styles.colOffsetDown}`}
-            >
-              <Image
-                src="/banks/1.webp"
-                alt=""
-                fill
-                sizes="18vw"
-                className={styles.partnerImg}
-              />
-            </div>
-
-            <div
-              className={`${styles.imgCard} ${styles.colOffsetUp}`}
-            >
-              <Image
-                src="/banks/2.webp"
-                alt=""
-                fill
-                sizes="18vw"
-                className={styles.partnerImg}
-              />
-            </div>
-
-            <div
-              className={`${styles.imgCard} ${styles.colOffsetPeak}`}
-            >
-              <Image fill
-                src="/banks/middle.png"
-                alt="Modern commercial bank building with Himalayan landscape"
-                sizes="18vw"
-                className={styles.partnerImg}
-              />
-            </div>
-
-            <div
-              className={`${styles.imgCard} ${styles.colOffsetUp}`}
-            >
-              <Image
-                src="/banks/8.webp"
-                alt="Bank logo with Nepal green landscape"
-                fill
-                sizes="18vw"
-                className={styles.partnerImg}
-              />
-            </div>
-
-            <div
-              className={`${styles.imgCard} ${styles.colOffsetDown}`}
-            >
-              <Image
-                src="/banks/9.webp"
-                alt="Modern commercial bank building with Himalayan landscape"
-                fill
-                sizes="18vw"
-                className={styles.partnerImg}
-              />
-            </div>
-          </div>
-
-          {/* Row 2: Four Cards */}
-          <div className={styles.mobileRowBottom}>
-            <div
-              className={`${styles.imgCard} ${styles.colOffsetUp}`}
-            >
-              <Image
-                src="/banks/nimb.webp"
-                alt="Nepal Investment Mega Bank (NIMB) logo with Nepal landscape"
-                fill
-                sizes="20vw"
-                className={styles.partnerImg}
-              />
-            </div>
-
-            <div
-              className={`${styles.imgCard} ${styles.colOffsetDown}`}
-            >
-              <Image
-                src="/banks/nabil.webp"
-                alt="Nabil Bank logo with Himalayan landscape"
-                fill
-                sizes="20vw"
-                className={styles.partnerImg}
-              />
-            </div>
-
-            <div
-              className={`${styles.imgCard} ${styles.colOffsetUp}`}
-            >
-              <Image
-                src="/banks/sbi.webp"
-                alt="Nepal SBI Bank logo with Himalayan landscape"
-
-                fill
-                sizes="20vw"
-                className={styles.partnerImg}
-              />
-            </div>
-
-            <div
-              className={`${styles.imgCard} ${styles.colOffsetDown}`}
-            >
-              <Image
-                src="/banks/nmb.webp"
-                alt="NMB Bank logo with Nepal green landscape"
-
-                fill
-                sizes="20vw"
-                className={styles.partnerImg}
-              />
-            </div>
-          </div>
-        </div>
-
         {/* Centered Content Below Floating Cards */}
         <div className={styles.financeBottomContent}>
           <span className={styles.financePill}>
@@ -344,15 +253,21 @@ export function FinancePartners() {
             id="finance-heading"
             className={styles.financeHeading}
           >
-            Trusted Banking &amp; Financing Partners
+            <span className={styles.mobileLineSource}>
+              Trusted Banking &amp; Financing Partners
+            </span>
+            <span className={styles.mobileLineOverlay} aria-hidden="true" />
           </h2>
 
           <p className={styles.financeDescription}>
-            Our residential townships are pre-approved for retail home
-            loans through Nepal&apos;s leading commercial banks,
-            including Nabil Bank, Nepal SBI Bank, NMB Bank, and Nepal
-            Investment Mega Bank (NIMB), offering flexible financing
-            options with repayment terms of up to 25 years.
+            <span className={styles.mobileLineSource}>
+              Our residential townships are pre-approved for retail home
+              loans through Nepal&apos;s leading commercial banks,
+              including Nabil Bank, Nepal SBI Bank, NMB Bank, and Nepal
+              Investment Mega Bank (NIMB), offering flexible financing
+              options with repayment terms of up to 25 years.
+            </span>
+            <span className={styles.mobileLineOverlay} aria-hidden="true" />
           </p>
 
           <div className={styles.financeCtaWrap}>
@@ -360,6 +275,39 @@ export function FinancePartners() {
               text="Ask About Financing"
               href="/contact/site"
             />
+          </div>
+        </div>
+
+        <div className={styles.mobilePartnersStage}>
+          <div className={`${styles.imgCard} ${styles.mobileCorner} ${styles.mobileCornerTop}`} aria-hidden="true">
+            <Image src="/banks/1.webp" alt="" fill sizes="34vw" className={styles.partnerImg} />
+          </div>
+
+          <div className={`${styles.imgCard} ${styles.mobileFeatured}`}>
+            <Image
+              src="/banks/middle.png"
+              alt="Commercial bank building with a Himalayan backdrop"
+              fill
+              sizes="50vw"
+              className={styles.partnerImg}
+            />
+          </div>
+
+          <div className={styles.mobileBankCards}>
+            {[
+              { image: "sbi.webp", name: "Nepal SBI Bank" },
+              { image: "nabil.webp", name: "Nabil Bank" },
+              { image: "nmb.webp", name: "NMB Bank" },
+              { image: "nimb.webp", name: "Nepal Investment Mega Bank" },
+            ].map(({ image, name }) => (
+              <div key={image} className={styles.imgCard}>
+                <Image src={`/banks/${image}`} alt={name} fill sizes="23vw" className={styles.partnerImg} />
+              </div>
+            ))}
+          </div>
+
+          <div className={`${styles.imgCard} ${styles.mobileCorner} ${styles.mobileCornerBottom}`} aria-hidden="true">
+            <Image src="/banks/9.webp" alt="" fill sizes="34vw" className={styles.partnerImg} />
           </div>
         </div>
       </div>
