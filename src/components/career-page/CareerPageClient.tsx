@@ -58,7 +58,7 @@ function PhoneIcon() {
 
 export function CareerPageClient({ initialOpenings }: CareerPageClientProps = {}) {
   const { directApplication } = careerPageData;
-  const openings = initialOpenings && initialOpenings.length > 0 ? initialOpenings : careerPageData.openings;
+  const openings = initialOpenings ?? [];
   return (
     <div className={styles.page} data-site-motion="off">
       <div className="container">
@@ -79,9 +79,10 @@ export function CareerPageClient({ initialOpenings }: CareerPageClientProps = {}
             </p>
           </div>
 
+          {openings.length === 0 && <p>There are currently no open positions.</p>}
           <div className={styles.jobsList}>
             {openings.map((job) => {
-              const applyHref = `/career/apply?position=${encodeURIComponent(job.title)}`;
+              const applyHref = `/career/apply?job=${encodeURIComponent(job.id)}`;
 
               return (
                 <article

@@ -140,49 +140,30 @@ function LayersIcon() {
 }
 
 export function CareerApplyClient({ initialOpenings }: CareerApplyClientProps = {}) {
-  const searchParams = useSearchParams();
-  const urlPosition = searchParams.get("position");
-
-  const openings =
-    initialOpenings && initialOpenings.length > 0
-      ? initialOpenings
-      : careerPageData.openings;
+  const search = useSearchParams();
+  const urlJob = search.get("job");
+  const urlTitle = search.get("position");
+  const openings = initialOpenings ?? [];
+  const titleMatches = openings.filter(job => job.title.toLowerCase() === urlTitle?.toLowerCase());
+  const linkedJob = urlJob
+    ? openings.find(job => job.id === urlJob)
+    : titleMatches.length === 1 ? titleMatches[0] : undefined;
+  const generalTitle = "General / Open Application";
+  const isLegacyOpen = !urlJob && urlTitle?.toLowerCase() === generalTitle.toLowerCase();
+  const unavailable = Boolean((urlJob || (urlTitle && !isLegacyOpen)) && !linkedJob);
 
   const positionOptions = [
-    ...openings.map((job) => job.title),
-    "General / Open Application",
+    ...openings.map(job => ({ id: job.id, title: job.title })),
+    { id: "", title: generalTitle },
   ];
-
-  // Form states
+  const [jobId, setJobId] = useState(isLegacyOpen ? "" : openings[0]?.id ?? "");
+  const selectedJob = linkedJob ?? openings.find(job => job.id === jobId);
+  const position = selectedJob?.title ?? generalTitle;
+  const isJobLocked = Boolean(linkedJob);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
-
-  const initialPosition =
-    urlPosition && positionOptions.some((p) => p.toLowerCase() === urlPosition.toLowerCase())
-      ? positionOptions.find((p) => p.toLowerCase() === urlPosition.toLowerCase())!
-      : positionOptions[0];
-
-  const [position, setPosition] = useState(initialPosition);
-  const [prevUrlPosition, setPrevUrlPosition] = useState(urlPosition);
-  if (urlPosition !== prevUrlPosition) {
-    setPrevUrlPosition(urlPosition);
-    if (urlPosition) {
-      const match = positionOptions.find(
-        (p) => p.toLowerCase() === urlPosition.toLowerCase()
-      );
-      if (match) {
-        setPosition(match);
-      }
-    }
-  }
-  const selectedJob =
-    openings.find((job) => job.title.toLowerCase() === position.toLowerCase()) ?? null;
-  const isJobLocked = Boolean(
-    urlPosition &&
-      openings.some((job) => job.title.toLowerCase() === urlPosition.toLowerCase())
-  );
   const [experience, setExperience] = useState(EXPERIENCE_OPTIONS[1]);
   const [currentOrg, setCurrentOrg] = useState("");
   const [portfolio, setPortfolio] = useState("");
@@ -299,6 +280,7 @@ export function CareerApplyClient({ initialOpenings }: CareerApplyClientProps = 
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (unavailable || isSubmitting) return;
     setSubmitError(null);
 
     if (!consent) {
@@ -320,9 +302,8 @@ export function CareerApplyClient({ initialOpenings }: CareerApplyClientProps = 
       formData.append("phone", phone.trim());
       formData.append("location", city.trim());
       formData.append("position", position.trim());
-      if (selectedJob?.department) {
-        formData.append("department", selectedJob.department);
-      }
+      if (selectedJob) formData.append("jobOpeningId", selectedJob.id);
+      else formData.append("applicationType", "open");
       formData.append("experience", experience.trim());
       formData.append("currentOrg", currentOrg.trim());
       formData.append("portfolioUrl", portfolio.trim());
@@ -356,7 +337,7 @@ export function CareerApplyClient({ initialOpenings }: CareerApplyClientProps = 
     setEmail("");
     setPhone("");
     setCity("");
-    setPosition(initialPosition);
+    setJobId(openings[0]?.id ?? "");
     setExperience(EXPERIENCE_OPTIONS[1]);
     setCurrentOrg("");
     setPortfolio("");
@@ -464,7 +445,7 @@ export function CareerApplyClient({ initialOpenings }: CareerApplyClientProps = 
                               key={job.id}
                               type="button"
                               className={styles.openRoleChip}
-                              onClick={() => setPosition(job.title)}
+                              onClick={() => setJobId(job.id)}
                             >
                               <span>{job.title}</span>
                               <span className={styles.openRoleChipMeta}>{job.location}</span>
@@ -612,20 +593,20 @@ export function CareerApplyClient({ initialOpenings }: CareerApplyClientProps = 
                             {isPosDropdownOpen && (
                               <div className={styles.dropdownMenu} role="listbox" data-motion-popover aria-labelledby="applicant-pos-label">
                                 {positionOptions.map((opt) => {
-                                  const isSelected = position === opt;
+                                  const isSelected = jobId === opt.id;
                                   return (
                                     <button
-                                      key={opt}
+                                      key={opt.id}
                                       type="button"
                                       role="option"
                                       aria-selected={isSelected}
                                       className={`${styles.dropdownOption} ${isSelected ? styles.dropdownOptionActive : ""}`}
                                       onClick={() => {
-                                        setPosition(opt);
+                                        setJobId(opt.id);
                                         setIsPosDropdownOpen(false);
                                       }}
                                     >
-                                      <span>{opt}</span>
+                                      <span>{opt.title}</span>
                                       {isSelected && <span className={styles.optionCheck}><CheckmarkIcon /></span>}
                                     </button>
                                   );
@@ -913,6 +894,11 @@ export function CareerApplyClient({ initialOpenings }: CareerApplyClientProps = 
                     )}
                   </div>
 
+                  {unavailable && (
+                    <p className={styles.consentError} role="alert">
+                      This opening is unavailable. <Link href="/career">View current openings</Link>.
+                    </p>
+                  )}
                   {submitError && (
                     <p className={styles.consentError} role="alert" style={{ paddingLeft: 0 }}>
                       {submitError}
@@ -924,7 +910,7 @@ export function CareerApplyClient({ initialOpenings }: CareerApplyClientProps = 
                     <ActionButton
                       text={isSubmitting ? "Submitting Application..." : "Submit Application"}
                       type="submit"
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || unavailable}
                     />
                   </div>
                 </form>

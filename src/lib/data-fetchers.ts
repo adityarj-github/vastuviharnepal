@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { galleryFolders, type GalleryFolder } from "@/data/gallery";
 import { blogPosts, getRecentPosts, type BlogPost, type BlogPreview } from "@/data/blog";
-import { careerPageData, type JobOpening } from "@/data/career";
+import type { JobOpening } from "@/data/career";
 
 /**
  * Fetch all gallery folders with images from the database with static fallback
@@ -259,28 +259,20 @@ function parseStringList(raw: string | null | undefined): string[] {
   }
 }
 
-export async function getLiveJobOpenings(): Promise<JobOpening[]> {
-  try {
-    const dbJobs = await prisma.jobOpening.findMany({
-      where: { isOpen: true },
-      orderBy: { createdAt: "desc" },
-    });
-
-    if (dbJobs && dbJobs.length > 0) {
-      return dbJobs.map((j) => ({
-        id: j.id,
-        title: j.title,
-        department: j.department,
-        type: j.type,
-        location: j.location,
-        description: j.description,
-        jobDescription: parseStringList(j.jobDescription),
-        requirements: parseStringList(j.requirements),
-      }));
-    }
-  } catch (err) {
-    console.error("Error fetching live job openings, falling back to static data:", err);
-  }
-
-  return careerPageData.openings;
+export async function getLiveJobOpenings(): Promise<(JobOpening & { jobId: string })[]> {
+  const jobs = await prisma.jobOpening.findMany({
+    where: { isOpen: true },
+    orderBy: { createdAt: "desc" },
+  });
+  return jobs.map(job => ({
+    id: job.id,
+    jobId: job.jobId,
+    title: job.title,
+    department: job.department,
+    type: job.type,
+    location: job.location,
+    description: job.description,
+    jobDescription: parseStringList(job.jobDescription),
+    requirements: parseStringList(job.requirements),
+  }));
 }

@@ -30,6 +30,8 @@ const STATUSES = ["ALL", "NEW", "REVIEWING", "SHORTLISTED", "REJECTED", "HIRED"]
 export default function AdminApplicationsPage() {
   const [applications, setApplications] = useState<ApplicationItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [jobFilter, setJobFilter] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("ALL");
   const [selectedApp, setSelectedApp] = useState<ApplicationItem | null>(null);
   const [statusInput, setStatusInput] = useState("NEW");
@@ -39,16 +41,20 @@ export default function AdminApplicationsPage() {
   const loadApplications = async () => {
     try {
       setIsLoading(true);
+      setLoadError("");
       const params = new URLSearchParams();
+      const job = new URLSearchParams(window.location.search).get("job") || "";
+      setJobFilter(job);
+      if (job) params.set("job", job);
       if (selectedStatus !== "ALL") params.set("status", selectedStatus);
 
-      const res = await fetch(`/api/admin/applications?${params.toString()}`);
-      if (res.ok) {
-        const data = await res.json();
-        setApplications(data.applications || []);
-      }
+      const res = await fetch(`/api/admin/applications?${params.toString()}`, { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not load applications.");
+      setApplications(data.applications || []);
     } catch (err) {
       console.error("Failed to load applications", err);
+      setLoadError(err instanceof Error ? err.message : "Could not load applications.");
     } finally {
       setIsLoading(false);
     }
@@ -141,6 +147,9 @@ export default function AdminApplicationsPage() {
           ))}
         </div>
       </div>
+
+      {jobFilter && <a href="/admin/applications">Show applications for all openings</a>}
+      {loadError && <p role="alert">{loadError}</p>}
 
       {/* Applications Table */}
       <div className={commonStyles.card}>

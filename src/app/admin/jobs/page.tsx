@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import commonStyles from "@/components/admin/AdminCommon.module.css";
 
 interface JobItem {
@@ -156,33 +157,21 @@ export default function AdminJobsPage() {
     };
 
     try {
-      if (editingJob) {
-        const res = await fetch(`/api/admin/jobs/${editingJob.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          setJobs((prev) =>
-            prev.map((j) => (j.id === editingJob.id ? { ...j, ...data.job } : j))
-          );
-          setIsModalOpen(false);
-        }
-      } else {
-        const res = await fetch("/api/admin/jobs", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          setJobs((prev) => [data.job, ...prev]);
-          setIsModalOpen(false);
-        }
-      }
+      const endpoint = editingJob ? `/api/admin/jobs/${editingJob.id}` : "/api/admin/jobs";
+      const res = await fetch(endpoint, {
+        method: editingJob ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.job) throw new Error(data?.error || "Could not save the opening.");
+      setJobs((prev) => editingJob
+        ? prev.map((job) => job.id === editingJob.id ? { ...job, ...data.job } : job)
+        : [data.job, ...prev]);
+      setIsModalOpen(false);
     } catch (err) {
       console.error("Failed to save job opening", err);
+      alert(err instanceof Error ? err.message : "Could not save the opening.");
     } finally {
       setIsSaving(false);
     }
@@ -258,9 +247,11 @@ export default function AdminJobsPage() {
                     </td>
 
                     <td>
-                      <span style={{ fontWeight: 700, color: "#08aaec", fontSize: "0.9rem" }}>
-                        {job._count?.applications || 0}
-                      </span>
+                      <Link href={`/admin/applications?job=${encodeURIComponent(job.id)}`}
+                        aria-label={`View applications for ${job.title}`}
+                        style={{ fontWeight: 700, color: "#0878b0", fontSize: "0.9rem" }}>
+                        {job._count?.applications ?? 0}
+                      </Link>
                     </td>
 
                     <td>

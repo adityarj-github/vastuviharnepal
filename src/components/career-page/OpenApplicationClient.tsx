@@ -262,6 +262,7 @@ export function OpenApplicationClient() {
       formData.append("phone", phone.trim());
       formData.append("location", city.trim());
       formData.append("position", formattedPosition);
+      formData.append("applicationType", "open");
       formData.append("department", department.trim());
       formData.append("experience", experience.trim());
       formData.append("currentOrg", currentOrg.trim());

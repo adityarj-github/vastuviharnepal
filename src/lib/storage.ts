@@ -60,6 +60,7 @@ interface UploadMetadata {
 
 /** The subset of the Workers KV binding API used here. */
 interface UploadsKV {
+  delete(key: string): Promise<void>;
   put(
     key: string,
     value: ArrayBuffer,
@@ -71,13 +72,15 @@ interface UploadsKV {
   ): Promise<{ value: ReadableStream | null; metadata: UploadMetadata | null }>;
 }
 
-interface BlogUploadsBucket {
+interface UploadsBucket {
+  delete(key: string): Promise<void>;
   put(key: string, value: ArrayBuffer): Promise<unknown>;
   get(key: string): Promise<{ body: ReadableStream; size: number } | null>;
 }
 
 interface UploadBindings {
-  BLOG_UPLOADS?: BlogUploadsBucket;
+  BLOG_UPLOADS?: UploadsBucket;
+  RESUME_UPLOADS?: UploadsBucket;
   UPLOADS?: UploadsKV;
 }
 
@@ -104,6 +107,25 @@ function getUploadBindings(): UploadBindings | null {
   }
 }
 
+function uploadBucket(bindings: UploadBindings | null, folder: UploadFolder | null) {
+  if (folder === "blogs") return bindings?.BLOG_UPLOADS;
+  if (folder === "resumes") return bindings?.RESUME_UPLOADS;
+}
+
+export async function deleteStoredFile(key: string): Promise<void> {
+  const folder = parseKey(key);
+  if (!folder) return;
+  const bindings = getUploadBindings();
+  const bucket = uploadBucket(bindings, folder);
+  if (bucket) await bucket.delete(key);
+  else if (bindings?.UPLOADS) await bindings.UPLOADS.delete(key);
+  else if (!bindings && !isWorkersRuntime()) {
+    const { unlink } = await import("node:fs/promises");
+    const path = await import("node:path");
+    await unlink(path.join(process.cwd(), LOCAL_DIR, key));
+  }
+}
+
 /** Stores a file and returns its public path (e.g. `/api/files/blogs/123-photo.jpg`). */
 export async function storeFile(folder: UploadFolder, file: File): Promise<string> {
   const ext = getExtension(file.name);
@@ -115,8 +137,9 @@ export async function storeFile(folder: UploadFolder, file: File): Promise<strin
   const bytes = await file.arrayBuffer();
 
   const bindings = getUploadBindings();
-  if (folder === "blogs" && bindings?.BLOG_UPLOADS) {
-    await bindings.BLOG_UPLOADS.put(key, bytes);
+  const bucket = uploadBucket(bindings, folder);
+  if (bucket) {
+    await bucket.put(key, bytes);
   } else if (bindings?.UPLOADS) {
     await bindings.UPLOADS.put(key, bytes, {
       metadata: { size: bytes.byteLength, originalName: file.name.slice(0, 200) },
@@ -139,8 +162,9 @@ export async function readFile(
   key: string
 ): Promise<{ body: ReadableStream | Uint8Array; size: number | null } | null> {
   const bindings = getUploadBindings();
-  if (key.startsWith("blogs/") && bindings?.BLOG_UPLOADS) {
-    const object = await bindings.BLOG_UPLOADS.get(key);
+  const bucket = uploadBucket(bindings, parseKey(key));
+  if (bucket) {
+    const object = await bucket.get(key);
     if (object) return { body: object.body, size: object.size };
   }
 
