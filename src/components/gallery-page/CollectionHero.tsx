@@ -3,6 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { GalleryImage } from "@/data/gallery";
+import {
+  resolveGalleryImageUrl,
+  shouldBypassImageOptimization,
+} from "@/lib/galleryImage";
 import heroStyles from "@/components/common/PageHero.module.css";
 import styles from "./CollectionHero.module.css";
 
@@ -174,7 +178,7 @@ export function CollectionHero({
                   >
                     <span className={styles.mat}>
                       <Image
-                        src={photo.src}
+                        src={resolveGalleryImageUrl(photo.src)}
                         alt={photo.alt}
                         fill
                         priority
@@ -183,7 +187,7 @@ export function CollectionHero({
                             ? "(max-width: 767px) 78vw, 420px"
                             : "(max-width: 767px) 42vw, 320px"
                         }
-                        unoptimized={photo.src.startsWith("/api/files/")}
+                        unoptimized={shouldBypassImageOptimization(photo.src)}
                       />
                     </span>
                     <span className={styles.frameHoverBadge} aria-hidden="true">

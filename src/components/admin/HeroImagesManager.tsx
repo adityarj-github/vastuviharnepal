@@ -4,6 +4,10 @@ import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import Image from "next/image";
 import commonStyles from "@/components/admin/AdminCommon.module.css";
 import galleryStyles from "@/components/admin/AdminGallery.module.css";
+import {
+  resolveGalleryImageUrl,
+  shouldBypassImageOptimization,
+} from "@/lib/galleryImage";
 
 export interface HeroImageDraft {
   id?: string;
@@ -340,11 +344,11 @@ export function HeroImagesManager({
 
               <div className={galleryStyles.heroSlotThumbWrap}>
                 <Image
-                  src={img.src}
+                  src={resolveGalleryImageUrl(img.src)}
                   alt={img.alt || `Hero image ${idx + 1}`}
                   fill
                   sizes="180px"
-                  unoptimized={img.src.startsWith("/api/files/")}
+                  unoptimized={shouldBypassImageOptimization(img.src)}
                   className={galleryStyles.heroSlotThumb}
                 />
               </div>

@@ -9,7 +9,7 @@ export const journeyData = {
   headingLine2: "Through Time",
   badgeCaption: "Building trust since",
   badgeValue: "1994",
-  badgeSuffix: "32+ Years",
+  badgeSuffix: "25+ Years",
   footerLeft: "Vastu Vihar",
   footerRight: "1994 — 2026",
   milestones: [

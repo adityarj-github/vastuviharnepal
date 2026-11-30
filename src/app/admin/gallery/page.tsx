@@ -6,6 +6,10 @@ import Link from "next/link";
 import commonStyles from "@/components/admin/AdminCommon.module.css";
 import galleryStyles from "@/components/admin/AdminGallery.module.css";
 import { HeroImagesManager, type HeroImageDraft } from "@/components/admin/HeroImagesManager";
+import {
+  resolveGalleryImageUrl,
+  shouldBypassImageOptimization,
+} from "@/lib/galleryImage";
 
 
 
@@ -153,7 +157,7 @@ export default function AdminGalleryPage() {
       setUploadingCover(true);
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("category", "gallery");
+      formData.append("folder", "gallery");
 
       const res = await fetch("/api/admin/upload", {
         method: "POST",
@@ -499,10 +503,11 @@ export default function AdminGalleryPage() {
               {selectedFolder.images.map((img) => (
                 <div key={img.id} className={galleryStyles.imageCard}>
                   <Image
-                    src={img.src}
+                    src={resolveGalleryImageUrl(img.src)}
                     alt={img.alt || selectedFolder.title}
                     fill
                     sizes="(max-width: 768px) 50vw, 25vw"
+                    unoptimized={shouldBypassImageOptimization(img.src)}
                     className={galleryStyles.imageItem}
                   />
                   <div className={galleryStyles.imageOverlay}>
@@ -591,10 +596,11 @@ export default function AdminGalleryPage() {
                   <div key={folder.id} className={galleryStyles.folderCard}>
                     <div className={galleryStyles.folderThumbWrapper}>
                       <Image
-                        src={folder.coverImage}
+                        src={resolveGalleryImageUrl(folder.coverImage)}
                         alt={folder.title}
                         fill
                         sizes="(max-width: 768px) 100vw, 33vw"
+                        unoptimized={shouldBypassImageOptimization(folder.coverImage)}
                         className={galleryStyles.folderThumb}
                       />
                       <div className={galleryStyles.folderBadgeOverlay}>
@@ -766,9 +772,11 @@ export default function AdminGalleryPage() {
                     }}
                   >
                     <Image
-                      src={folderCoverImage}
+                      src={resolveGalleryImageUrl(folderCoverImage)}
                       alt="Cover Preview"
                       fill
+                      sizes="(max-width: 740px) 100vw, 700px"
+                      unoptimized={shouldBypassImageOptimization(folderCoverImage)}
                       className={galleryStyles.folderThumb}
                     />
                   </div>

@@ -4,6 +4,10 @@ import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { GalleryFolder, GalleryImage } from "@/data/gallery";
+import {
+  resolveGalleryImageUrl,
+  shouldBypassImageOptimization,
+} from "@/lib/galleryImage";
 import { CollectionHero } from "./CollectionHero";
 import { CollectionLightbox } from "./CollectionLightbox";
 import styles from "./GalleryAlbumClient.module.css";
@@ -143,11 +147,11 @@ export function GalleryAlbumClient({
                 }}
               >
                 <Image
-                  src={img.src}
+                  src={resolveGalleryImageUrl(img.src)}
                   alt={img.alt}
                   fill
                   sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw"
-                  unoptimized={img.src.startsWith("/api/files/")}
+                  unoptimized={shouldBypassImageOptimization(img.src)}
                   className={styles.photoImage}
                 />
 
@@ -200,11 +204,11 @@ export function GalleryAlbumClient({
                   >
                     <div className={styles.miniThumbWrap}>
                       <Image
-                        src={item.coverImage}
+                        src={resolveGalleryImageUrl(item.coverImage)}
                         alt={item.title}
                         fill
                         sizes="72px"
-                        unoptimized={item.coverImage.startsWith("/api/files/")}
+                        unoptimized={shouldBypassImageOptimization(item.coverImage)}
                         className={styles.miniThumb}
                       />
                     </div>

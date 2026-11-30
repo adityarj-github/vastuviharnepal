@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { galleryFolders, type GalleryFolder } from "@/data/gallery";
+import {
+  resolveGalleryImageUrl,
+  shouldBypassImageOptimization,
+} from "@/lib/galleryImage";
 import styles from "./GalleryFoldersGrid.module.css";
 
 interface GalleryFoldersGridProps {
@@ -99,10 +103,11 @@ export function GalleryFoldersGrid({
                   {/* Full-Bleed Background Visual with Dark Gradient */}
                   <div className={styles.bgImageWrap}>
                     <Image
-                      src={folder.coverImage}
+                      src={resolveGalleryImageUrl(folder.coverImage)}
                       alt={folder.title}
                       fill
                       sizes="(max-width: 680px) 100vw, (max-width: 960px) 50vw, 60vw"
+                      unoptimized={shouldBypassImageOptimization(folder.coverImage)}
                       className={styles.bgImage}
                     />
                     <div className={styles.overlay} />

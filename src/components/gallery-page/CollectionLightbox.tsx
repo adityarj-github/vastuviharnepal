@@ -3,6 +3,10 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import type { GalleryImage } from "@/data/gallery";
+import {
+  resolveGalleryImageUrl,
+  shouldBypassImageOptimization,
+} from "@/lib/galleryImage";
 import styles from "./GalleryAlbumClient.module.css";
 
 interface CollectionLightboxProps {
@@ -126,12 +130,12 @@ export function CollectionLightbox({
           onClick={(e) => e.stopPropagation()}
         >
           <Image
-            src={activePhoto.src}
+            src={resolveGalleryImageUrl(activePhoto.src)}
             alt={activePhoto.alt}
             fill
             priority
             sizes="(max-width: 767px) 94vw, 1100px"
-            unoptimized={activePhoto.src.startsWith("/api/files/")}
+            unoptimized={shouldBypassImageOptimization(activePhoto.src)}
             className={styles.lightboxImg}
           />
         </div>
