@@ -29,11 +29,7 @@
   inset-inline: 0;
   bottom: 0;
   height: clamp(200px, 42vh, 420px);
-  background: linear-gradient(to bottom,
-      transparent 0%,
-      rgba(0, 0, 0, 0.35) 45%,
-      rgba(0, 0, 0, 0.78) 80%,
-      #000000 100%);
+  background: linear-gradient(#0000 0%, #00000029 45%, #0000005e 80%, #000000a1 100%);
   pointer-events: none;
   z-index: 1;
 }

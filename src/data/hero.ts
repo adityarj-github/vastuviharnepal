@@ -36,11 +36,11 @@ export const heroData: HeroData = {
         smallHeading: "Trusted Finance Partners",
         images: [
             {
-                src: "/bh1.webp",
+                src: "/banks/sbi.webp",
                 alt: "Vastu Vihar Nepal villa model",
             },
             {
-                src: "/bh2.webp",
+                src: "/banks/nmb.webp",
                 alt: "Vastu Vihar Nepal township greenery",
             },
         ],
