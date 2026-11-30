@@ -9,6 +9,7 @@ import { OtherModelsCarousel, ModelLeadSection } from "@/components/models-page"
 import type { ProjectItem } from "@/data/projects";
 import styles from "./ModelDetail.module.css";
 import { FinancePartners } from "@/components/common/FinancePartners";
+import { AmenitiesMarquee } from "@/components/amenities/AmenitiesMarquee";
 
 interface ModelDetailClientProps {
   project: ProjectItem;
@@ -317,7 +318,7 @@ export function ModelDetailClient({ project }: ModelDetailClientProps) {
           </aside>
         </div>
       </div>
-
+      <AmenitiesMarquee />
       <div className={styles.financeBand}>
         <FinancePartners />
       </div>

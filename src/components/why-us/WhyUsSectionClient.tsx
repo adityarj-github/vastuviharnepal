@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { WhyUsCardVariant, WhyUsItem } from "@/data/why-us";
+import { WhyUsHoverGrid } from "./WhyUsHoverGrid";
 import styles from "./WhyUsSection.module.css";
 
 interface WhyUsSectionClientProps {
@@ -91,6 +92,7 @@ export function WhyUsSectionClient({
               className={`${styles.card} ${variantClassMap[item.variant]} ${styles.revealCard}`}
               style={{ transitionDelay: `${260 + index * 120}ms` }}
             >
+              <WhyUsHoverGrid light={item.variant === "orange"} />
               <div className={styles.topBlock}>
                 <span className={styles.monogram}>{item.monogram}</span>
 
