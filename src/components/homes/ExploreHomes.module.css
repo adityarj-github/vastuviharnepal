@@ -432,10 +432,7 @@
     position: absolute;
     z-index: -1;
     inset: -2.35rem 0 0;
-    background: linear-gradient(to top,
-            rgb(4 15 34 / 0.88),
-            rgb(4 15 34 / 0.7) 58%,
-            transparent);
+    background: linear-gradient(to top, #040f22ad, #040f2270 58%, #00000000);
 }
 
 .cardInner .name {
