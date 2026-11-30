@@ -93,24 +93,13 @@ export function playMobileFinanceMotion(section: HTMLElement) {
     ], 80, 620);
   }
 
-  const cornerStart = Math.max(700, headingEnd, descriptionEnd) + 60;
-  const cornerDuration = 440;
-  const corners = section.querySelectorAll<HTMLElement>(`.${styles.mobileCorner}`);
-
-  corners.forEach((corner, index) => {
-    const direction = index === 0 ? 1 : -1;
-    animate(corner, [
-      { opacity: 0, transform: `translate(${direction * 36}px, ${direction * -34}px)` },
-      { opacity: getComputedStyle(corner).opacity, transform: "translate(0, 0)" },
-    ], cornerStart, cornerDuration);
-  });
-
-  const cards = section.querySelectorAll(`.${styles.mobileBankCards} > .${styles.imgCard}`);
+  const bankCardsStart = Math.max(540, headingEnd, descriptionEnd);
+  const cards = section.querySelectorAll(`.${styles.mobileBankSlot} > .${styles.imgCard}`);
   cards.forEach((card, index) => {
     animate(card, [
       { opacity: 0, transform: `translateX(${index % 2 === 0 ? 40 : -40}px)` },
       { opacity: 1, transform: "translateX(0)" },
-    ], cornerStart + cornerDuration + index * 120, 480);
+    ], bankCardsStart + index * 95, 480);
   });
 
   return () => {

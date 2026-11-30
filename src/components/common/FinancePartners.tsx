@@ -26,7 +26,7 @@ export function FinancePartners() {
           observer.disconnect();
         }
       },
-      { threshold: window.matchMedia("(max-width: 768px)").matches ? 0.06 : 0.15 }
+      { threshold: window.matchMedia("(max-width: 960px)").matches ? 0.06 : 0.15 }
     );
 
     observer.observe(el);
@@ -36,7 +36,7 @@ export function FinancePartners() {
 
   useEffect(() => {
     const section = financeRef.current;
-    const mobile = window.matchMedia("(max-width: 768px) and (prefers-reduced-motion: no-preference)");
+    const mobile = window.matchMedia("(max-width: 960px) and (prefers-reduced-motion: no-preference)");
     if (!isFinanceVisible || !section || !mobile.matches || !section.animate) return;
 
     let cancelled = false;
@@ -243,6 +243,39 @@ export function FinancePartners() {
           </div>
         </div>
 
+        <div className={styles.mobilePartnersStage}>
+          <div className={`${styles.imgCard} ${styles.mobileFeatured}`}>
+            <Image
+              src="/banks/middle.png"
+              alt="Commercial bank building with a Himalayan backdrop"
+              fill
+              sizes="(max-width: 540px) 44vw, 224px"
+              className={styles.partnerImg}
+            />
+          </div>
+
+          <ul className={styles.mobileBankCards} aria-label="Banks">
+            {[
+              { image: "sbi.webp", name: "Nepal SBI Bank" },
+              { image: "nabil.webp", name: "Nabil Bank" },
+              { image: "nmb.webp", name: "Nepal M Bank" },
+              { image: "nimb.webp", name: "Nepal Investment Mega Bank" },
+            ].map(({ image, name }) => (
+              <li key={image} className={styles.mobileBankSlot}>
+                <div className={styles.imgCard}>
+                  <Image
+                    src={`/banks/${image}`}
+                    alt={name}
+                    fill
+                    sizes="(max-width: 580px) 23vw, 130px"
+                    className={styles.partnerImg}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
         {/* Centered Content Below Floating Cards */}
         <div className={styles.financeBottomContent}>
           <span className={styles.financePill}>
@@ -260,7 +293,11 @@ export function FinancePartners() {
           </h2>
 
           <p className={styles.financeDescription}>
-            <span className={styles.mobileLineSource}>
+            <span className={`${styles.mobileLineSource} ${styles.mobileDescription}`}>
+              Explore home loans for your township property through Nepal SBI Bank,
+              Nabil Bank, Nepal M Bank (NMB), and Nepal Investment Mega Bank (NIMB).
+            </span>
+            <span className={styles.desktopDescription}>
               Our residential townships are pre-approved for retail home
               loans through Nepal&apos;s leading commercial banks,
               including Nabil Bank, Nepal SBI Bank, NMB Bank, and Nepal
@@ -278,38 +315,7 @@ export function FinancePartners() {
           </div>
         </div>
 
-        <div className={styles.mobilePartnersStage}>
-          <div className={`${styles.imgCard} ${styles.mobileCorner} ${styles.mobileCornerTop}`} aria-hidden="true">
-            <Image src="/banks/1.webp" alt="" fill sizes="34vw" className={styles.partnerImg} />
-          </div>
 
-          <div className={`${styles.imgCard} ${styles.mobileFeatured}`}>
-            <Image
-              src="/banks/middle.png"
-              alt="Commercial bank building with a Himalayan backdrop"
-              fill
-              sizes="50vw"
-              className={styles.partnerImg}
-            />
-          </div>
-
-          <div className={styles.mobileBankCards}>
-            {[
-              { image: "sbi.webp", name: "Nepal SBI Bank" },
-              { image: "nabil.webp", name: "Nabil Bank" },
-              { image: "nmb.webp", name: "NMB Bank" },
-              { image: "nimb.webp", name: "Nepal Investment Mega Bank" },
-            ].map(({ image, name }) => (
-              <div key={image} className={styles.imgCard}>
-                <Image src={`/banks/${image}`} alt={name} fill sizes="23vw" className={styles.partnerImg} />
-              </div>
-            ))}
-          </div>
-
-          <div className={`${styles.imgCard} ${styles.mobileCorner} ${styles.mobileCornerBottom}`} aria-hidden="true">
-            <Image src="/banks/9.webp" alt="" fill sizes="34vw" className={styles.partnerImg} />
-          </div>
-        </div>
       </div>
     </section>
   );
