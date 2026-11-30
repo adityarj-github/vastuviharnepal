@@ -6,29 +6,14 @@ export interface AmenityItem {
 
 export const amenitiesData: AmenityItem[] = [
   {
-    id: "24-hours-security",
-    name: "24 Hours Security",
-    iconSrc: "/amenities/icons/24-hours-security.svg",
+    id: "car-parking",
+    name: "Car Parking",
+    iconSrc: "/amenities/icons/car-parking.svg",
   },
   {
-    id: "kids-play-area",
-    name: "Kids Play Area",
-    iconSrc: "/amenities/icons/kids-play-area.svg",
-  },
-  {
-    id: "meditation-center",
-    name: "Meditation Center",
-    iconSrc: "/amenities/icons/meditation-center.svg",
-  },
-  {
-    id: "multipurpose-hall",
-    name: "Multipurpose Hall",
-    iconSrc: "/amenities/icons/multipurpose-hall.svg",
-  },
-  {
-    id: "shopping-complex",
-    name: "Shopping Complex",
-    iconSrc: "/amenities/icons/shopping-complex.svg",
+    id: "utility-space",
+    name: "Utility Space",
+    iconSrc: "/amenities/icons/utility-space.svg",
   },
   {
     id: "swimming-pool",
@@ -36,19 +21,9 @@ export const amenitiesData: AmenityItem[] = [
     iconSrc: "/amenities/icons/swimming-pool.svg",
   },
   {
-    id: "vastu-shastra",
-    name: "Vastu Shastra",
-    iconSrc: "/amenities/icons/vastu-shastra.svg",
-  },
-  {
-    id: "water-supply",
-    name: "Water Supply",
-    iconSrc: "/amenities/icons/water-supply.svg",
-  },
-  {
-    id: "landscaped-gardens",
-    name: "Landscaped Gardens",
-    iconSrc: "/amenities/icons/landscaped-gardens.svg",
+    id: "upvc-glazed-doors",
+    name: "UPVC Glazed Doors",
+    iconSrc: "/amenities/icons/upvc-glazed-doors.svg",
   },
   {
     id: "gated-community",
@@ -56,8 +31,18 @@ export const amenitiesData: AmenityItem[] = [
     iconSrc: "/amenities/icons/gated-community.svg",
   },
   {
-    id: "generator-supply",
-    name: "Generator Supply",
-    iconSrc: "/amenities/icons/generator-supply.svg",
+    id: "temple",
+    name: "Temple",
+    iconSrc: "/amenities/icons/temple.svg",
+  },
+  {
+    id: "park",
+    name: "Park",
+    iconSrc: "/amenities/icons/park.svg",
+  },
+  {
+    id: "shopping-complex",
+    name: "Shopping Complex",
+    iconSrc: "/amenities/icons/shopping-complex.svg",
   },
 ];

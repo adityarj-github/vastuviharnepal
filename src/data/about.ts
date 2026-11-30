@@ -73,8 +73,8 @@ export interface AboutSectionData {
 export const aboutSectionData: AboutSectionData = {
   eyebrow: "About",
   descriptionLines: [
-    "Founded in 1994, Vastu Vihar has completed more than 20,000 homes in Eastern India.",
-    "We bring that housing experience to Nepal with bungalows designed for local terrain and contemporary family life.",
+    "Founded in 1994 and co-sponsored by HUDCO and BMTPC of India, Vastu Vihar has completed over 20,000+ homes across Eastern India over the last 32 years.",
+    "We bring that vision to Nepal with an exclusive range of bungalows inspired by Indian, Chinese, and Tibetan architectural heritage.",
   ],
   stats: [
     {
@@ -164,11 +164,11 @@ export const aboutPageData: AboutPageData = {
   story: {
     smallHeading: "Who We Are",
     boldHeading:
-      "Three decades of engineering resilient, breathable, and family-first townships.",
+      "Over 32 years of delivering exceptional housing solutions across Eastern India and Nepal.",
     paragraphs: [
-      "Vastu Vihar Technoculture was founded in 1994 with co-sponsorship from HUDCO and BMTPC in India. Vastu Vihar has since completed more than 20,000 homes in Eastern India.",
-      "India and Nepal share cultural and historical ties. As roads and transport improve in Nepal, Vastu Vihar is bringing its experience to a collection of bungalows designed for local terrain and the needs of families.",
-      "The collection draws on Nepal’s architectural heritage, shaped by Indian, Chinese and Tibetan influences, and pairs those influences with modern layouts.",
+      "Founded in 1994, Vastu Vihar Technoculture was co-sponsored by HUDCO and BMTPC of India. Over the last 32 years, Vastu Vihar has completed over 20,000+ homes in Eastern India, transforming challenges into opportunities to become a leading name in the industry.",
+      "Nepal and India share a vibrant cultural and historical bond. With Nepal's infrastructure advancing rapidly — modern roads, enhanced transportation, and seamless connectivity — Vastu Vihar is bringing its vision to Nepal with an exclusive range of homes tailored for its evolving lifestyle.",
+      "Inspired by Nepal's unique architectural heritage, influenced by Indian, Chinese, and Tibetan styles, our bungalows balance heritage with modern functionality, designed to align with Nepal's topography and the preferences of its people.",
     ],
     vision: {
       label: "Our Vision",
