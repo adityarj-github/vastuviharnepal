@@ -34,9 +34,9 @@ export const journeyData = {
       text: "Vastu Vihar grew its network of townships with parks, community facilities and thoughtfully planned residential spaces.",
     },
     {
-      year: "2026",
+      year: "2025",
       image: "/ananta.webp",
-      text: "Continuing our journey across Eastern India and Nepal with thoughtfully designed homes and integrated townships.",
+      text: "Expanding our presence across Nepal with thoughtfully designed homes and integrated townships.",
     },
   ] as JourneyMilestone[],
 };
