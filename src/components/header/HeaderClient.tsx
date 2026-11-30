@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -195,16 +195,22 @@ export function HeaderClient(props: HeaderClientProps) {
   return <PublicHeader key={pathname} {...props} isHomePage={pathname === "/"} />;
 }
 
+const mobileMenuQuery = "(max-width: 1090px)";
+const mobileDrawerId = "site-mobile-navigation";
+
 function PublicHeader({ logos, links, cta, socials, isHomePage }: HeaderClientProps & { isHomePage: boolean }) {
   const [isAtTop, setIsAtTop] = useState(true);
   const [isForceExpanded, setIsForceExpanded] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
+  const [usesMobileMenu, setUsesMobileMenu] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileContactOpen, setMobileContactOpen] = useState(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const mobileOpener = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
 
   useEffect(() => {
@@ -247,15 +253,42 @@ function PublicHeader({ logos, links, cta, socials, isHomePage }: HeaderClientPr
     };
   }, []);
 
-  // Lock body scroll when mobile drawer is open
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    const media = window.matchMedia(mobileMenuQuery);
+    const syncLayout = () => {
+      setUsesMobileMenu(media.matches);
+      if (!media.matches) setMobileOpen(false);
+    };
+    syncLayout();
+    media.addEventListener("change", syncLayout);
+    return () => media.removeEventListener("change", syncLayout);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) {
+      const opener = mobileOpener.current;
+      mobileOpener.current = null;
+      if (opener?.getClientRects().length && !opener.closest("[inert]")) {
+        opener.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const frame = window.requestAnimationFrame(() => {
+      const drawer = drawerRef.current;
+      if (drawer && !drawer.contains(document.activeElement)) {
+        drawer.querySelector("button")?.focus({ preventScroll: true });
+      }
+    });
     return () => {
-      document.body.style.overflow = "";
+      window.cancelAnimationFrame(frame);
+      document.body.style.overflow = overflow;
     };
   }, [mobileOpen]);
 
-  const hideHeader = !isAtTop && !isForceExpanded && !mobileOpen;
+  const hideHeader = !isAtTop && !isForceExpanded;
   const showSolidBg = !isAtTop || isForceExpanded;
 
   useEffect(() => {
@@ -267,9 +300,36 @@ function PublicHeader({ logos, links, cta, socials, isHomePage }: HeaderClientPr
     target?.focus({ preventScroll: true });
   }, [hideHeader]);
 
-  const handleFloatingMenuClick = () => {
+  const openMobileMenu = (button: HTMLButtonElement) => {
+    restoreFocus.current = false;
+    mobileOpener.current = button;
+    setMobileOpen(true);
+  };
+
+  const handleFloatingMenuClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    if (usesMobileMenu) {
+      openMobileMenu(event.currentTarget);
+      return;
+    }
     restoreFocus.current = Boolean(menuRef.current?.contains(document.activeElement));
     setIsForceExpanded(true);
+  };
+
+  const handleDrawerTab = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (event.key !== "Tab") return;
+
+    const linksAndButtons = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)"),
+    ).filter(element => !element.closest("[inert]"));
+    const first = linksAndButtons[0];
+    const last = linksAndButtons.at(-1);
+    if (!first || !last) return;
+
+    const current = document.activeElement;
+    if (event.shiftKey ? current === first : current === last) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus({ preventScroll: true });
+    }
   };
 
   const activeLogo = showSolidBg ? logos.dark : logos.white;
@@ -284,7 +344,7 @@ function PublicHeader({ logos, links, cta, socials, isHomePage }: HeaderClientPr
           ref={contentRef}
           id="site-header-content"
           className={`container ${styles.inner}`}
-          inert={hideHeader}
+          inert={hideHeader || mobileOpen}
         >
           {/* Logo */}
           <Link href="/" className={styles.logoLink} aria-label="Vastu Vihar Nepal Home">
@@ -387,20 +447,22 @@ function PublicHeader({ logos, links, cta, socials, isHomePage }: HeaderClientPr
             <IconButton
               ariaLabel="Open menu"
               icon={<MenuIcon />}
-              onClick={() => setMobileOpen(true)}
+              aria-controls={mobileDrawerId}
+              aria-expanded={mobileOpen}
+              onClick={event => openMobileMenu(event.currentTarget)}
             />
           </div>
         </div>
         <div
           ref={menuRef}
           className={styles.floatingMenu}
-          inert={!hideHeader}
+          inert={!hideHeader || mobileOpen}
         >
           <ActionButton
             text="Menu"
             icon={<MenuIcon />}
-            aria-controls="site-header-content"
-            aria-expanded={!hideHeader}
+            aria-controls={usesMobileMenu ? mobileDrawerId : "site-header-content"}
+            aria-expanded={usesMobileMenu ? mobileOpen : !hideHeader}
             onClick={handleFloatingMenuClick}
           />
         </div>
@@ -408,8 +470,15 @@ function PublicHeader({ logos, links, cta, socials, isHomePage }: HeaderClientPr
 
       {/* Mobile Full-Screen Drawer */}
       <aside
+        id={mobileDrawerId}
+        ref={drawerRef}
         className={`${styles.drawer} ${mobileOpen ? styles.drawerOpen : ""}`}
+        role="dialog"
+        aria-label="Mobile menu"
+        aria-modal={mobileOpen || undefined}
         aria-hidden={!mobileOpen}
+        inert={!mobileOpen}
+        onKeyDown={handleDrawerTab}
       >
         <div className={styles.drawerHeader}>
 
@@ -464,6 +533,7 @@ function PublicHeader({ logos, links, cta, socials, isHomePage }: HeaderClientPr
                   <div
                     className={`${styles.accordionContent} ${mobileContactOpen ? styles.accordionOpen : ""
                       }`}
+                    inert={!mobileContactOpen}
                   >
                     <div className={styles.accordionInner}>
                       <div className={styles.mobileSubList}>

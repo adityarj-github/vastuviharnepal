@@ -1,4 +1,5 @@
 import { PageHero } from "@/components/common/PageHero";
+import { AmenitiesMarquee } from "@/components/amenities/AmenitiesMarquee";
 import { FinancePartners } from "@/components/common/FinancePartners";
 import { AboutStoryStats } from "@/components/about-page/AboutStoryStats";
 import { WhyUsSection } from "@/components/why-us";
@@ -29,7 +30,7 @@ export default function AboutPage() {
       <JourneySection />
       <WhyUsSection />
       <FinancePartners />
-      {/* <ContactBanner /> */}
+      <AmenitiesMarquee />
     </main>
   );
 }
