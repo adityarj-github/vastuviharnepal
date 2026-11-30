@@ -1,5 +1,4 @@
-cd /home/daya/Projects/vastuvihar/new/vastu-vihar-nepal
-python3 - <<'PY'
+cd /home/daya/Projects/vastuvihar/new/vastu-vihar-nepal && python3 - <<'PY'
 from pathlib import Path
 
 updates = {}
@@ -19,350 +18,229 @@ def put(name, source):
 
 def edit(name, old, new):
     source = read(name)
-    if new in source:
+    if (new and new in source) or (not new and old not in source):
         return
     if source.count(old) != 1:
-        raise ValueError(f"{name}: expected one match for {old!r}")
+        raise SystemExit(f"{name}: expected one occurrence of {old!r}. No files were changed.")
     put(name, source.replace(old, new, 1))
 
 
-apply_route = '''import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { deleteStoredFile, getExtension, parseKey, storeFile, StorageNotConfiguredError } from "@/lib/storage";
-
-const PREFIX = "/api/files/";
-const RESUME_TYPES = [".pdf", ".docx", ".doc", ".jpg", ".jpeg", ".png", ".webp"];
-const unavailable = () => NextResponse.json(
-  { error: "This opening is closed or unavailable. Choose a current opening." },
-  { status: 409 },
-);
-
-export async function POST(request: Request) {
-  let newResumeKey: string | undefined;
-  try {
-    const multipart = request.headers.get("content-type")?.includes("multipart/form-data");
-    const form = multipart ? await request.formData() : null;
-    const json = form ? null : await request.json();
-    const field = (name: string, limit: number) =>
-      String((form ? form.get(name) : json?.[name]) ?? "").trim().slice(0, limit);
-
-    const fullName = field("fullName", 100);
-    const email = field("email", 120).toLowerCase();
-    const phone = field("phone", 30);
-    const location = field("location", 100);
-    let position = field("position", 100);
-    const jobOpeningId = field("jobOpeningId", 100);
-
-    if (!fullName || !email || !phone || (!position && !jobOpeningId)) {
-      return NextResponse.json({ error: "Name, email, phone and position are required." }, { status: 400 });
-    }
-
-    const openApplication = field("applicationType", 20) === "open" ||
-      /open application/i.test(position);
-    let job = jobOpeningId
-      ? await prisma.jobOpening.findUnique({ where: { id: jobOpeningId } })
-      : null;
-
-    if (jobOpeningId && !job?.isOpen) return unavailable();
-    if (!jobOpeningId && !openApplication) {
-      const matches = await prisma.jobOpening.findMany({
-        where: { OR: [{ title: position }, { jobId: position }, { id: position }] },
-        take: 2,
-      });
-      if (matches.length > 1 || (matches.length === 1 && !matches[0].isOpen)) return unavailable();
-      job = matches[0] ?? null;
-      if (form && !job) return unavailable();
-    }
-    if (job) position = job.title;
-
-    const portfolioUrl = field("portfolioUrl", 300);
-    if (portfolioUrl) {
-      let url: URL;
-      try {
-        url = new URL(portfolioUrl);
-      } catch {
-        return NextResponse.json({ error: "Enter a valid portfolio URL." }, { status: 400 });
-      }
-      if (!["http:", "https:"].includes(url.protocol)) {
-        return NextResponse.json({ error: "Enter a valid portfolio URL." }, { status: 400 });
-      }
-    }
-
-    let resumeUrl = field("resumeUrl", 300);
-    let resumeFileName = field("resumeFileName", 100);
-    if (form) {
-      const file = form.get("resume");
-      if (!(file instanceof File) || file.size === 0) {
-        return NextResponse.json({ error: "Please attach your resume." }, { status: 400 });
-      }
-      if (file.size > 10 * 1024 * 1024 || !RESUME_TYPES.includes(getExtension(file.name))) {
-        return NextResponse.json({ error: "Attach a PDF, Word document, JPG, PNG or WebP under 10 MB." }, { status: 400 });
-      }
-      resumeFileName = file.name.slice(0, 100);
-      resumeUrl = await storeFile("resumes", file);
-      newResumeKey = resumeUrl.slice(PREFIX.length);
-    } else if (!resumeUrl.startsWith(PREFIX) || parseKey(resumeUrl.slice(PREFIX.length)) !== "resumes") {
-      resumeUrl = "";
-      resumeFileName = "";
-    }
-
-    const currentOrg = field("currentOrg", 160);
-    const noticePeriod = field("noticePeriod", 80);
-    const coverNote = [
-      currentOrg ? `Current organization: ${currentOrg}` : "",
-      noticePeriod ? `Notice period: ${noticePeriod}` : "",
-      field("coverNote", 3000),
-    ].filter(Boolean).join("\\n\\n");
-
-    const application = await prisma.jobApplication.create({
-      data: {
-        fullName, email, phone, location, position,
-        department: (job?.department ?? field("department", 100)) || null,
-        experience: field("experience", 60),
-        portfolioUrl: portfolioUrl || null,
-        coverNote: coverNote || null,
-        resumeUrl: resumeUrl || null,
-        resumeFileName: resumeFileName || null,
-        ...(job ? { jobOpening: { connect: { id: job.id, isOpen: true } } } : {}),
-      },
-    });
-    return NextResponse.json({ success: true, applicationId: application.id }, { status: 201 });
-  } catch (error) {
-    if (newResumeKey) {
-      await deleteStoredFile(newResumeKey).catch(err => console.error("Resume cleanup failed:", err));
-    }
-    if (error instanceof StorageNotConfiguredError) {
-      return NextResponse.json({ error: "Resume uploads are temporarily unavailable. Please try again later." }, { status: 503 });
-    }
-    if (error && typeof error === "object" && "code" in error && error.code === "P2025") return unavailable();
-    console.error("Job application submission error:", error);
-    return NextResponse.json({ error: "Failed to submit application. Please try again." }, { status: 500 });
+listing = "app/price-list/page.tsx"
+edit(listing, '  type PriceListBranchItem,\n', '')
+edit(
+    listing,
+    'import { getAllPriceLists } from "@/lib/priceLists";',
+    '''import { getAllPriceLists } from "@/lib/priceLists";
+import { getCities } from "@/lib/priceListCities";
+import { applyCityDetails } from "@/lib/priceListTypes";''',
+)
+source = read(listing)
+start = source.index("function readPrice(" if "function readPrice(" in source else "export default async function PriceListPage()")
+end = source.index("  return (\n    <main>", start)
+put(listing, source[:start] + r'''function readPrice(value?: string): number {
+  const price = String(value ?? "").trim().replace(/^(?:NPR|Rs\.?)\s*/i, "");
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.\d{1,2})?$/.test(price)) {
+    return 0;
   }
+  const amount = Number(price.replace(/,/g, ""));
+  return Number.isSafeInteger(Math.round(amount * 100)) ? amount : 0;
 }
-'''
 
-try:
-    loader = "lib/data-fetchers.ts"
-    edit(loader, 'import { careerPageData, type JobOpening } from "@/data/career";',
-         'import type { JobOpening } from "@/data/career";')
-    source = read(loader)
-    start = source.index("export async function getLiveJobOpenings()")
-    end = source.index("\n}", start) + len("\n}")
-    put(loader, source[:start] + '''export async function getLiveJobOpenings(): Promise<(JobOpening & { jobId: string })[]> {
-  const jobs = await prisma.jobOpening.findMany({
-    where: { isOpen: true },
-    orderBy: { createdAt: "desc" },
+function formatStartingPrice(amount: number) {
+  const inLakhs = amount >= 100_000 && amount % 1_000 === 0;
+  const formatted = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(
+    inLakhs ? amount / 100_000 : amount,
+  );
+  return `From Rs. ${formatted}${inLakhs ? " Lakhs" : ""}`;
+}
+
+export default async function PriceListPage() {
+  const cities = await getCities();
+  const visibleCities = new Map(cities.filter(city => city.isActive).map(city => [city.slug, city]));
+  const entries = await getAllPriceLists(cities);
+  const branches = entries.flatMap(entry => {
+    const city = entry.citySlug ? visibleCities.get(entry.citySlug) : undefined;
+    if (entry.status !== "active" || !city) return [];
+
+    const project = applyCityDetails(entry.project, city);
+    const units = [...(project.bungalows ?? []), ...(project.flats ?? []), ...(project.shops ?? [])];
+    const prices = units
+      .flatMap(unit => [readPrice(unit.deluxePrice), readPrice(unit.luxuryPrice)])
+      .filter(price => price > 0);
+
+    return [{
+      slug: project.slug,
+      name: project.projectName,
+      phase: project.phaseLabel,
+      siteAddress: project.siteAddress,
+      modelsCount: units.length,
+      startingPrice: prices.length ? formatStartingPrice(Math.min(...prices)) : undefined,
+      bhkRange: entry.isBuiltIn && project.bungalows?.length ? "2 to 7 BHK Duplex & Villas" : undefined,
+    }];
   });
-  return jobs.map(job => ({
-    id: job.id,
-    jobId: job.jobId,
-    title: job.title,
-    department: job.department,
-    type: job.type,
-    location: job.location,
-    description: job.description,
-    jobDescription: parseStringList(job.jobDescription),
-    requirements: parseStringList(job.requirements),
-  }));
-}''' + (source[end:] or "\n"))
 
-    put("app/api/jobs/route.ts", '''import { NextResponse } from "next/server";
-import { getLiveJobOpenings } from "@/lib/data-fetchers";
+''' + source[end:])
+
+loader = "lib/priceLists.ts"
+edit(loader, "  type PriceListProject,\n", "  type PriceListCity,\n  type PriceListProject,\n")
+edit(
+    loader,
+    "export async function getAllPriceLists(): Promise<PriceListEntry[]> {",
+    "export async function getAllPriceLists(knownCities?: PriceListCity[]): Promise<PriceListEntry[]> {",
+)
+edit(loader, "    getCities(),\n", "    knownCities ?? getCities(),\n")
+
+cards = "components/price-list/PriceListHome.tsx"
+edit(cards, 'import { priceListData } from "@/data/priceList";\n', '')
+edit(cards, "  branches?: PriceListBranchItem[];", "  branches: PriceListBranchItem[];")
+edit(
+    cards,
+    "export function PriceListHome({ branches }: PriceListHomeProps = {}) {",
+    "export function PriceListHome({ branches }: PriceListHomeProps) {",
+)
+source = read(cards)
+if "  const items: PriceListBranchItem[] =" in source:
+    start = source.index("  const items: PriceListBranchItem[] =")
+    end = source.index("  const constructionMilestones", start)
+    put(cards, source[:start] + source[end:])
+edit(
+    cards,
+    "          {items.map((loc) => {",
+    '''          {branches.length === 0 && (
+            <p className={styles.description}>No price lists are currently available.</p>
+          )}
+          {branches.map((loc) => {''',
+)
+edit(
+    cards,
+    '''                    Starting investment: <strong>{loc.startingPrice || "From Rs. 35 Lakhs"}</strong>''',
+    '''                    {loc.startingPrice
+                      ? <>Starting investment: <strong>{loc.startingPrice}</strong></>
+                      : <strong>Price on request</strong>}''',
+)
+edit(
+    cards,
+    '''                    <div className={styles.specChip}>
+                      <HomeIcon className={styles.chipIcon} />
+                      <span>{loc.bhkRange || "2 to 7 BHK Duplex & Villas"}</span>
+                    </div>''',
+    '''                    {loc.bhkRange && (
+                      <div className={styles.specChip}>
+                        <HomeIcon className={styles.chipIcon} />
+                        <span>{loc.bhkRange}</span>
+                      </div>
+                    )}''',
+)
+
+detail = "app/price-list/[slug]/page.tsx"
+edit(detail, 'import { Suspense } from "react";', 'import { cache } from "react";')
+edit(detail, "  priceListData,\n", "")
+edit(detail, "import { getPublicPriceList, getAllPriceLists }", "import { getPublicPriceList }")
+edit(
+    detail,
+    'import type { PriceListProject, PdfTemplate } from "@/lib/priceListTypes";',
+    '''import type { PriceListProject } from "@/lib/priceListTypes";
 
 export const dynamic = "force-dynamic";
+const loadPriceList = cache(getPublicPriceList);''',
+)
+source = read(detail)
+start = source.index("export async function generateStaticParams()") if "export async function generateStaticParams()" in source else source.index("export async function generateMetadata(")
+end = source.index("function projectToLocationData", start)
+put(detail, source[:start] + '''export async function generateMetadata({
+  params,
+}: PriceListPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const data = await loadPriceList(slug.toLowerCase());
+  if (!data) return { title: "Price List Not Found | Vastu Vihar Nepal" };
 
-export async function GET() {
-  try {
-    const jobs = await getLiveJobOpenings();
-    const openings = jobs.map(({ id: dbId, jobId, ...job }) => ({ ...job, id: jobId || dbId, dbId }));
-    return NextResponse.json({ openings });
-  } catch (error) {
-    console.error("Fetch jobs error:", error);
-    return NextResponse.json({ error: "Failed to fetch job openings" }, { status: 500 });
+  return {
+    title: `${data.project.projectName} Price Details | Vastu Vihar Nepal`,
+    description: `Official price list, specifications, and staged payment schedules for ${data.project.projectName}, Nepal.`,
+  };
+}
+
+''' + source[end:])
+source = read(detail)
+old_export = "async function PriceListDetail("
+new_export = "export default async function Page("
+start = source.index(old_export if old_export in source else new_export)
+end = source.index("  const displayName", start)
+last = source.index("\nexport default function Page(", end) if "\nexport default function Page(" in source[end:] else len(source)
+put(detail, source[:start] + '''export default async function Page({ params }: PriceListPageProps) {
+  const { slug } = await params;
+  const data = await loadPriceList(slug.toLowerCase());
+  if (!data) notFound();
+
+  const { project, pdfTemplate } = data;
+  const { locationData, specifications, paymentSchedules, notes } = projectToLocationData(project);
+
+''' + source[end:last].rstrip() + "\n")
+
+storage = "lib/storage.ts"
+edit(
+    storage,
+    '"blogs", "gallery", "content", "resumes"] as const',
+    '"blogs", "gallery", "content", "resumes", "price-list-logos"] as const',
+)
+if "function uploadBucket(" in read(storage):
+    edit(
+        storage,
+        '  if (folder === "blogs") return bindings?.BLOG_UPLOADS;',
+        '  if (folder === "blogs" || folder === "price-list-logos") return bindings?.BLOG_UPLOADS;',
+    )
+elif "BLOG_UPLOADS" in read(storage):
+    edit(
+        storage,
+        '  if (folder === "blogs" && bindings?.BLOG_UPLOADS) {',
+        '  if ((folder === "blogs" || folder === "price-list-logos") && bindings?.BLOG_UPLOADS) {',
+    )
+    edit(
+        storage,
+        '  if (key.startsWith("blogs/") && bindings?.BLOG_UPLOADS) {',
+        '  if ((key.startsWith("blogs/") || key.startsWith("price-list-logos/")) && bindings?.BLOG_UPLOADS) {',
+    )
+if 'super(folder === "blogs"' in read(storage):
+    edit(
+        storage,
+        '''    super(folder === "blogs"
+      ? "Blog image storage is unavailable. Bind an R2 bucket as BLOG_UPLOADS or a KV namespace as UPLOADS."''',
+        '''    super(folder === "blogs" || folder === "price-list-logos"
+      ? "Image storage is unavailable. Bind an R2 bucket as BLOG_UPLOADS or a KV namespace as UPLOADS."''',
+    )
+
+put("lib/privateStorage.ts", '''import { getExtension, storeFile } from '@/lib/storage';
+
+const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+
+export async function savePriceListLogo(file: File): Promise<{ url?: string; error?: string }> {
+  if (!IMAGE_EXTENSIONS.includes(getExtension(file.name))) {
+    return { error: 'Choose a JPG, PNG, WebP, or GIF image.' };
   }
+  if (file.size > 10 * 1024 * 1024) {
+    return { error: 'Choose a logo no larger than 10 MB.' };
+  }
+
+  return { url: await storeFile('price-list-logos', file) };
 }
 ''')
-    put("app/api/jobs/apply/route.ts", apply_route)
 
-    career = "components/career-page/CareerPageClient.tsx"
-    edit(career, "  const openings = initialOpenings && initialOpenings.length > 0 ? initialOpenings : careerPageData.openings;",
-         "  const openings = initialOpenings ?? [];")
-    edit(career, "/career/apply?position=${encodeURIComponent(job.title)}",
-         "/career/apply?job=${encodeURIComponent(job.id)}")
-    edit(career, '          <div className={styles.jobsList}>',
-         '''          {openings.length === 0 && <p>There are currently no open positions.</p>}
-          <div className={styles.jobsList}>''')
-
-    form = "components/career-page/CareerApplyClient.tsx"
-    source = read(form)
-    marker = "  const searchParams = useSearchParams();"
-    start = source.index(marker if marker in source else "  const search = useSearchParams();")
-    end = source.index("  const [experience, setExperience]", start)
-    put(form, source[:start] + '''  const search = useSearchParams();
-  const urlJob = search.get("job");
-  const urlTitle = search.get("position");
-  const openings = initialOpenings ?? [];
-  const titleMatches = openings.filter(job => job.title.toLowerCase() === urlTitle?.toLowerCase());
-  const linkedJob = urlJob
-    ? openings.find(job => job.id === urlJob)
-    : titleMatches.length === 1 ? titleMatches[0] : undefined;
-  const generalTitle = "General / Open Application";
-  const isLegacyOpen = !urlJob && urlTitle?.toLowerCase() === generalTitle.toLowerCase();
-  const unavailable = Boolean((urlJob || (urlTitle && !isLegacyOpen)) && !linkedJob);
-
-  const positionOptions = [
-    ...openings.map(job => ({ id: job.id, title: job.title })),
-    { id: "", title: generalTitle },
-  ];
-  const [jobId, setJobId] = useState(isLegacyOpen ? "" : openings[0]?.id ?? "");
-  const selectedJob = linkedJob ?? openings.find(job => job.id === jobId);
-  const position = selectedJob?.title ?? generalTitle;
-  const isJobLocked = Boolean(linkedJob);
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [city, setCity] = useState("");
-''' + source[end:])
-    edit(form, '      if (selectedJob?.department) {\n        formData.append("department", selectedJob.department);\n      }',
-         '''      if (selectedJob) formData.append("jobOpeningId", selectedJob.id);
-      else formData.append("applicationType", "open");''')
-    edit(form, '    setPosition(initialPosition);', '    setJobId(openings[0]?.id ?? "");')
-    edit(form, 'onClick={() => setPosition(job.title)}', 'onClick={() => setJobId(job.id)}')
-    edit(form, 'const isSelected = position === opt;', 'const isSelected = jobId === opt.id;')
-    edit(form, 'key={opt}\n                                      type="button"\n                                      role="option"\n                                      aria-selected={isSelected}\n                                      className={`${styles.dropdownOption} ${isSelected ? styles.dropdownOptionActive : ""}`}\n                                      onClick={() => {\n                                        setPosition(opt);',
-         'key={opt.id}\n                                      type="button"\n                                      role="option"\n                                      aria-selected={isSelected}\n                                      className={`${styles.dropdownOption} ${isSelected ? styles.dropdownOptionActive : ""}`}\n                                      onClick={() => {\n                                        setJobId(opt.id);')
-    edit(form, '<span>{opt}</span>\n                                      {isSelected',
-         '<span>{opt.title}</span>\n                                      {isSelected')
-    edit(form, '    e.preventDefault();\n    setSubmitError(null);',
-         '    e.preventDefault();\n    if (unavailable || isSubmitting) return;\n    setSubmitError(null);')
-    edit(form, '                  {submitError && (', '''                  {unavailable && (
-                    <p className={styles.consentError} role="alert">
-                      This opening is unavailable. <Link href="/career">View current openings</Link>.
-                    </p>
-                  )}
-                  {submitError && (''')
-    edit(form, 'disabled={isSubmitting}', 'disabled={isSubmitting || unavailable}')
-
-    edit("components/career-page/OpenApplicationClient.tsx", '      formData.append("position", formattedPosition);',
-         '      formData.append("position", formattedPosition);\n      formData.append("applicationType", "open");')
-
-    storage = "lib/storage.ts"
-    if "function getStore():" in read(storage):
-        edit(storage, "function getStore(): UploadsKV | null {", "function getUploadBindings(): UploadBindings | null {")
-        edit(storage, "    const env = getCloudflareContext().env as unknown as { UPLOADS?: UploadsKV };\n    return env.UPLOADS ?? null;",
-             "    return getCloudflareContext().env as unknown as UploadBindings;")
-        edit(storage, "/** Thrown on Cloudflare when the `UPLOADS` KV binding isn't configured. */", '''interface BlogUploadsBucket {
-  put(key: string, value: ArrayBuffer): Promise<unknown>;
-  get(key: string): Promise<{ body: ReadableStream; size: number } | null>;
-}
-
-interface UploadBindings {
-  BLOG_UPLOADS?: BlogUploadsBucket;
-  UPLOADS?: UploadsKV;
-}
-
-/** Thrown on Cloudflare when the `UPLOADS` KV binding isn't configured. */''')
-        edit(storage, "  const store = getStore();\n  if (store) {\n    await store.put",
-             '  const bindings = getUploadBindings();\n  if (folder === "blogs" && bindings?.BLOG_UPLOADS) {\n    await bindings.BLOG_UPLOADS.put(key, bytes);\n  } else if (bindings?.UPLOADS) {\n    await bindings.UPLOADS.put')
-        edit(storage, "  const store = getStore();\n  if (store) {\n    const { value, metadata } = await store.getWithMetadata",
-             '  const bindings = getUploadBindings();\n  if (key.startsWith("blogs/") && bindings?.BLOG_UPLOADS) {\n    const object = await bindings.BLOG_UPLOADS.get(key);\n    if (object) return { body: object.body, size: object.size };\n  }\n\n  if (bindings?.UPLOADS) {\n    const { value, metadata } = await bindings.UPLOADS.getWithMetadata')
-        edit(storage, "  } else if (isWorkersRuntime()) {", "  } else if (bindings || isWorkersRuntime()) {")
-        edit(storage, "  if (isWorkersRuntime()) return null;", "  if (bindings || isWorkersRuntime()) return null;")
-
-    edit(storage, "interface UploadsKV {\n", "interface UploadsKV {\n  delete(key: string): Promise<void>;\n")
-    edit(storage, "interface BlogUploadsBucket {\n", "interface UploadsBucket {\n  delete(key: string): Promise<void>;\n")
-    edit(storage, "  BLOG_UPLOADS?: BlogUploadsBucket;", "  BLOG_UPLOADS?: UploadsBucket;\n  RESUME_UPLOADS?: UploadsBucket;")
-    edit(storage, '/** Stores a file and returns its public path', '''function uploadBucket(bindings: UploadBindings | null, folder: UploadFolder | null) {
-  if (folder === "blogs") return bindings?.BLOG_UPLOADS;
-  if (folder === "resumes") return bindings?.RESUME_UPLOADS;
-}
-
-export async function deleteStoredFile(key: string): Promise<void> {
-  const folder = parseKey(key);
-  if (!folder) return;
-  const bindings = getUploadBindings();
-  const bucket = uploadBucket(bindings, folder);
-  if (bucket) await bucket.delete(key);
-  else if (bindings?.UPLOADS) await bindings.UPLOADS.delete(key);
-  else if (!bindings && !isWorkersRuntime()) {
-    const { unlink } = await import("node:fs/promises");
-    const path = await import("node:path");
-    await unlink(path.join(process.cwd(), LOCAL_DIR, key));
-  }
-}
-
-/** Stores a file and returns its public path''')
-    edit(storage, '  if (folder === "blogs" && bindings?.BLOG_UPLOADS) {\n    await bindings.BLOG_UPLOADS.put(key, bytes);',
-         '  const bucket = uploadBucket(bindings, folder);\n  if (bucket) {\n    await bucket.put(key, bytes);')
-    edit(storage, '  if (key.startsWith("blogs/") && bindings?.BLOG_UPLOADS) {\n    const object = await bindings.BLOG_UPLOADS.get(key);',
-         '  const bucket = uploadBucket(bindings, parseKey(key));\n  if (bucket) {\n    const object = await bucket.get(key);')
-
-    applications_api = "app/api/admin/applications/route.ts"
-    edit(applications_api, '    const status = searchParams.get("status");',
-         '    const status = searchParams.get("status");\n    const job = searchParams.get("job");')
-    edit(applications_api, '    const whereClause: Record<string, unknown> = {};',
-         '    const whereClause: Record<string, unknown> = {};\n    if (job) whereClause.jobOpeningId = job;')
-    edit(applications_api, '    return NextResponse.json({ applications });',
-         '    return NextResponse.json({ applications }, { headers: { "Cache-Control": "private, no-store" } });')
-
-    admin_jobs = "app/admin/jobs/page.tsx"
-    edit(admin_jobs, 'import { useEffect, useState } from "react";',
-         'import { useEffect, useState } from "react";\nimport Link from "next/link";')
-    edit(admin_jobs, '''                      <span style={{ fontWeight: 700, color: "#08aaec", fontSize: "0.9rem" }}>
-                        {job._count?.applications || 0}
-                      </span>''', '''                      <Link href={`/admin/applications?job=${encodeURIComponent(job.id)}`}
-                        aria-label={`View applications for ${job.title}`}
-                        style={{ fontWeight: 700, color: "#0878b0", fontSize: "0.9rem" }}>
-                        {job._count?.applications ?? 0}
-                      </Link>''')
-    source = read(admin_jobs)
-    handler = source.index("  const handleSubmit =")
-    start = source.index("    try {", handler)
-    end = source.index("    } finally {", start)
-    put(admin_jobs, source[:start] + '''    try {
-      const endpoint = editingJob ? `/api/admin/jobs/${editingJob.id}` : "/api/admin/jobs";
-      const res = await fetch(endpoint, {
-        method: editingJob ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok || !data?.job) throw new Error(data?.error || "Could not save the opening.");
-      setJobs((prev) => editingJob
-        ? prev.map((job) => job.id === editingJob.id ? { ...job, ...data.job } : job)
-        : [data.job, ...prev]);
-      setIsModalOpen(false);
-    } catch (err) {
-      console.error("Failed to save job opening", err);
-      alert(err instanceof Error ? err.message : "Could not save the opening.");
-''' + source[end:])
-
-    admin_apps = "app/admin/applications/page.tsx"
-    edit(admin_apps, '  const [isLoading, setIsLoading] = useState(true);',
-         '  const [isLoading, setIsLoading] = useState(true);\n  const [jobFilter, setJobFilter] = useState("");\n  const [loadError, setLoadError] = useState("");')
-    edit(admin_apps, '      const params = new URLSearchParams();', '''      setLoadError("");
-      const params = new URLSearchParams();
-      const job = new URLSearchParams(window.location.search).get("job") || "";
-      setJobFilter(job);
-      if (job) params.set("job", job);''')
-    edit(admin_apps, '      const res = await fetch(`/api/admin/applications?${params.toString()}`);\n      if (res.ok) {\n        const data = await res.json();\n        setApplications(data.applications || []);\n      }',
-         '''      const res = await fetch(`/api/admin/applications?${params.toString()}`, { cache: "no-store" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not load applications.");
-      setApplications(data.applications || []);''')
-    edit(admin_apps, '      console.error("Failed to load applications", err);',
-         '      console.error("Failed to load applications", err);\n      setLoadError(err instanceof Error ? err.message : "Could not load applications.");')
-    edit(admin_apps, '      {/* Applications Table */}', '''      {jobFilter && <a href="/admin/applications">Show applications for all openings</a>}
-      {loadError && <p role="alert">{loadError}</p>}
-
-      {/* Applications Table */}''')
-
-except (OSError, ValueError) as error:
-    raise SystemExit(f"Could not connect Careers. {error}") from None
+template = "app/api/admin/price-list-template/route.ts"
+edit(
+    template,
+    "import { saveBlogImage } from '@/lib/privateStorage';",
+    "import { savePriceListLogo } from '@/lib/privateStorage';\nimport { StorageNotConfiguredError } from '@/lib/storage';",
+)
+edit(template, "saveBlogImage(file, 'price-list-logo')", "savePriceListLogo(file)")
+edit(
+    template,
+    "    logError('admin.priceListTemplate.logo', error);",
+    """    if (error instanceof StorageNotConfiguredError) return jsonError(error.message, 503);
+    logError('admin.priceListTemplate.logo', error);""",
+)
 
 for path, contents in updates.items():
-    if path.read_text(encoding="utf-8") != contents:
+    if contents != path.read_text(encoding="utf-8"):
         path.write_text(contents, encoding="utf-8")
         print(f"Updated {path}")
 PY
-npx tsc --noEmit
