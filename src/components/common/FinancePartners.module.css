@@ -363,10 +363,16 @@
     display: none;
   }
 
+  .financeSection,
+  .financeWrapper {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
   .financeWrapper {
     justify-content: space-between;
     gap: clamp(1.75rem, 6vw, 3rem);
-    padding: 0 clamp(1rem, 5vw, 3rem) clamp(2.6rem, 8vw, 4.25rem);
+    padding: clamp(0.75rem, 3.6vw, 1.4rem) clamp(1rem, 5vw, 3rem) clamp(2.6rem, 8vw, 4.25rem);
     background: #fafbfc radial-gradient(ellipse at top, #f0f3f8 0%, transparent 70%);
   }
 
@@ -374,7 +380,7 @@
     --finance-ghost-border: rgba(1, 28, 91, 0.13);
     --finance-ghost-fill: linear-gradient(145deg, #f2f5fa, #e9eef6);
     --finance-guide: rgba(1, 28, 91, 0.16);
-    --finance-stage-inset: clamp(3.25rem, 12vw, 5.25rem);
+    --finance-stage-inset: clamp(3.75rem, 13vw, 5.75rem);
     --finance-tile-gap: clamp(0.55rem, 2.3vw, 1rem);
     --finance-featured-size: clamp(8rem, 44%, 14rem);
     --finance-featured-radius: clamp(1rem, 4vw, 1.5rem);
@@ -425,9 +431,9 @@
 
   .mobileFeatured {
     z-index: 1;
-    width: clamp(8rem, 44%, 14rem);
+    width: var(--finance-featured-size);
     aspect-ratio: 1;
-    border-radius: clamp(1rem, 4vw, 1.5rem);
+    border-radius: var(--finance-featured-radius);
   }
 
   .mobileFeatured .partnerImg {
@@ -443,7 +449,7 @@
   }
 
   .mobileBankSlot {
-    --finance-connector: clamp(0.8rem, 4vw, 1.45rem);
+    --finance-connector: clamp(1.25rem, 6.7vw, 2.15rem);
     position: relative;
   }
 
@@ -466,7 +472,7 @@
 
   .mobileBankCards .imgCard {
     aspect-ratio: 1;
-    border-radius: clamp(0.6rem, 2.7vw, 1rem);
+    border-radius: var(--finance-bank-radius);
   }
 
   .financeBottomContent {
