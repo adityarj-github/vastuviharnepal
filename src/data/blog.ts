@@ -76,7 +76,7 @@ export const blogPosts: BlogPost[] = [
           "Thermal Mass Efficiency: Dense concrete walls provide natural thermal dampening against extreme outside weather.",
         ],
         quote:
-          "A monolithic home does not resist earthquake energy with isolated pillars—the entire structure absorbs, distributes, and neutralizes vibration as a singular whole.",
+          "A monolithic home does not resist earthquake energy with isolated pillars, the entire structure absorbs, distributes, and neutralizes vibration as a singular whole.",
       },
       {
         heading: "Longevity and Sustainable Performance",
@@ -128,7 +128,7 @@ export const blogPosts: BlogPost[] = [
           "Proactive Facility Management taking care of street lighting, gardening, and waste disposal.",
         ],
         quote:
-          "You are not merely buying a set of brick walls—you are investing in the environment, the neighborhood, and the collective quality of life your family will enjoy for decades.",
+          "You are not merely buying a set of brick walls, you are investing in the environment, the neighborhood, and the collective quality of life your family will enjoy for decades.",
       },
       {
         heading: "A New Standard for Growing Cities",
@@ -165,16 +165,16 @@ export const blogPosts: BlogPost[] = [
         heading: "De-mystifying Vastu Shastra as Scientific Architecture",
         paragraphs: [
           "Far from being mere superstition, traditional Vastu Shastra was ancient India and Nepal's empirical science of solar climatology, wind path dynamics, and geomagnetism. The rules were formulated to maximize sunlight during winter mornings, ensure shade during harsh summer afternoons, and establish prevailing airflow.",
-          "When combined with contemporary architectural sensibilities—such as floor-to-ceiling glass apertures, double-height living areas, and open floor plans—Vastu principles elevate both the health and aesthetic enjoyment of a residence.",
+          "When combined with contemporary architectural sensibilities, such as floor-to-ceiling glass apertures, double-height living areas, and open floor plans, Vastu principles elevate both the health and aesthetic enjoyment of a residence.",
         ],
       },
       {
         heading: "Directional Alignments in Vastu Vihar Bungalow Models",
         paragraphs: [
-          "Every bungalow model at Vastu Vihar Nepal—from the Simplex to the 7-BHK Suryodaya—is conceptualized around the primary directional cardinal points (Ishanya, Agneya, Nairutya, Vayavya).",
+          "Every bungalow model at Vastu Vihar Nepal, from the Simplex to the 7-BHK Suryodaya, is conceptualized around the primary directional cardinal points (Ishanya, Agneya, Nairutya, Vayavya).",
         ],
         bulletPoints: [
-          "Northeast (Ishanya): Kept open, bright, and serene—ideal for meditation corners, home libraries, and prayer sanctuaries.",
+          "Northeast (Ishanya): Kept open, bright, and serene, ideal for meditation corners, home libraries, and prayer sanctuaries.",
           "Southeast (Agneya): Dedicated to the Agni (fire) element, positioning modern modular kitchens for optimal morning sunshine and ventilation.",
           "Southwest (Nairutya): The Earth element zone, perfectly engineered for master suites to foster stability, strength, and restful sleep.",
           "Northwest (Vayavya): The air movement quadrant, hosting guest suites and bright family lounges with abundant breeze circulation.",
@@ -294,7 +294,7 @@ export const blogPosts: BlogPost[] = [
       {
         heading: "Eco-Conscious Infrastructure from the Ground Up",
         paragraphs: [
-          "True sustainability cannot be an afterthought added onto a finished building—it must be woven into the masterplan layout before the first foundation trench is dug.",
+          "True sustainability cannot be an afterthought added onto a finished building, it must be woven into the masterplan layout before the first foundation trench is dug.",
           "Vastu Vihar Nepal's masterplans incorporate decentralized biological stormwater treatment, native tree plantations, and hybrid solar infrastructure designed to minimize environmental footprint.",
         ],
       },

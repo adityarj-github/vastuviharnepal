@@ -167,7 +167,7 @@ export const aboutPageData: AboutPageData = {
       "Over 25 years of delivering exceptional housing solutions across Eastern India and Nepal.",
     paragraphs: [
       "Founded in 1994, Vastu Vihar Technoculture was co-sponsored by HUDCO and BMTPC of India. Over the last 25 years, Vastu Vihar has completed over 20,000+ homes in Eastern India, transforming challenges into opportunities to become a leading name in the industry.",
-      "Nepal and India share a vibrant cultural and historical bond. With Nepal's infrastructure advancing rapidly — modern roads, enhanced transportation, and seamless connectivity — Vastu Vihar is bringing its vision to Nepal with an exclusive range of homes tailored for its evolving lifestyle.",
+      "Nepal and India share a vibrant cultural and historical bond. With Nepal's infrastructure advancing rapidly  modern roads, enhanced transportation, and seamless connectivity  Vastu Vihar is bringing its vision to Nepal with an exclusive range of homes tailored for its evolving lifestyle.",
       "Inspired by Nepal's unique architectural heritage, influenced by Indian, Chinese, and Tibetan styles, our bungalows balance heritage with modern functionality, designed to align with Nepal's topography and the preferences of its people.",
     ],
     vision: {
