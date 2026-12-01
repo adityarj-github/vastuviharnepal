@@ -109,7 +109,7 @@ export default async function PriceListPage() {
     <main>
       <PageHero
         location="Price List"
-        bgImage="/hero/price-list-hero.webp"
+        bgImage="/hero/price-list-hero.png"
         bgImageAlt="Vastu Vihar Nepal Residential Townships Price List"
         headingLine1="Transparent Pricing,"
         headingLine2="For Every Family"
