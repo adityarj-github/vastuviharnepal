@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./CookieConsent.module.css";
@@ -8,106 +8,254 @@ import styles from "./CookieConsent.module.css";
 const CONSENT_STORAGE_KEY = "vastu_cookie_consent";
 const CLIENT_ID_STORAGE_KEY = "vastu_client_id";
 
+type ConsentState = {
+  essential: boolean;
+  analytics: boolean;
+  marketing: boolean;
+  preferences: boolean;
+};
+
+type ConsentWindow = Window & {
+  __openCookieConsent?: () => void;
+};
+
 function getOrCreateClientId(): string {
   if (typeof window === "undefined") return "";
+
   let id = localStorage.getItem(CLIENT_ID_STORAGE_KEY);
+
   if (!id) {
-    id = "cl_" + Math.random().toString(36).substring(2, 11) + "_" + Date.now();
+    id =
+      "cl_" +
+      Math.random().toString(36).substring(2, 11) +
+      "_" +
+      Date.now();
+
     localStorage.setItem(CLIENT_ID_STORAGE_KEY, id);
   }
+
   return id;
+}
+
+function CookieIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5Z" />
+
+      <circle cx="8" cy="8" r="0.5" />
+      <circle cx="15" cy="15" r="0.5" />
+      <circle cx="11" cy="12" r="0.5" />
+      <circle cx="10" cy="18" r="0.5" />
+      <circle cx="6.5" cy="13.5" r="0.5" />
+    </svg>
+  );
+}
+
+type CookieSwitchProps = {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+};
+
+function CookieSwitch({
+  checked,
+  onChange,
+  label,
+}: CookieSwitchProps) {
+  return (
+    <label className={styles.switch}>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        aria-label={label}
+      />
+
+      <span className={styles.slider} />
+    </label>
+  );
 }
 
 export function CookieConsent() {
   const pathname = usePathname();
+
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
   const [hasMounted, setHasMounted] = useState(false);
+  const [hasConsent, setHasConsent] = useState(false);
   const [isBannerVisible, setIsBannerVisible] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Preference switches
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
   const [preferences, setPreferences] = useState(false);
 
+  const isAdminRoute = pathname?.startsWith("/admin");
+
+  /* Load stored preferences */
+
   useEffect(() => {
     setHasMounted(true);
 
-    let timer: NodeJS.Timeout | null = null;
-    const stored = localStorage.getItem(CONSENT_STORAGE_KEY);
+    let timer: ReturnType<typeof setTimeout> | null = null;
 
-    if (!stored) {
-      // Delay slightly for smooth page entry
+    const loadPreferences = () => {
+      try {
+        const stored = localStorage.getItem(CONSENT_STORAGE_KEY);
+
+        if (!stored) return false;
+
+        const parsed = JSON.parse(stored);
+
+        if (
+          parsed?.essential !== true ||
+          typeof parsed.analytics !== "boolean" ||
+          typeof parsed.marketing !== "boolean" ||
+          typeof parsed.preferences !== "boolean"
+        ) {
+          return false;
+        }
+
+        setAnalytics(parsed.analytics);
+        setMarketing(parsed.marketing);
+        setPreferences(parsed.preferences);
+        setHasConsent(true);
+
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    if (!loadPreferences()) {
       timer = setTimeout(() => {
         setIsBannerVisible(true);
       }, 800);
-    } else {
-      try {
-        const parsed = JSON.parse(stored);
-        setAnalytics(Boolean(parsed.analytics));
-        setMarketing(Boolean(parsed.marketing));
-        setPreferences(Boolean(parsed.preferences));
-      } catch {
-        setIsBannerVisible(true);
-      }
     }
 
-    // Global listener so Footer or any page link can open preferences modal
+    /* Global preferences modal handler */
+
     const openHandler = () => {
-      const current = localStorage.getItem(CONSENT_STORAGE_KEY);
-      if (current) {
-        try {
-          const parsed = JSON.parse(current);
-          setAnalytics(Boolean(parsed.analytics));
-          setMarketing(Boolean(parsed.marketing));
-          setPreferences(Boolean(parsed.preferences));
-        } catch { }
+      if (timer) clearTimeout(timer);
+
+      if (!loadPreferences()) {
+        setAnalytics(false);
+        setMarketing(false);
+        setPreferences(false);
       }
+
       setIsBannerVisible(false);
       setIsModalOpen(true);
     };
 
-    if (typeof window !== "undefined") {
-      (window as any).__openCookieConsent = openHandler;
-      window.addEventListener("open-cookie-preferences", openHandler);
-      document.addEventListener("open-cookie-preferences", openHandler);
-    }
+    const consentWindow = window as ConsentWindow;
+
+    consentWindow.__openCookieConsent = openHandler;
+
+    window.addEventListener(
+      "open-cookie-preferences",
+      openHandler
+    );
+
+    document.addEventListener(
+      "open-cookie-preferences",
+      openHandler
+    );
 
     return () => {
       if (timer) clearTimeout(timer);
-      if (typeof window !== "undefined") {
-        delete (window as any).__openCookieConsent;
-        window.removeEventListener("open-cookie-preferences", openHandler);
-        document.removeEventListener("open-cookie-preferences", openHandler);
-      }
+
+      delete consentWindow.__openCookieConsent;
+
+      window.removeEventListener(
+        "open-cookie-preferences",
+        openHandler
+      );
+
+      document.removeEventListener(
+        "open-cookie-preferences",
+        openHandler
+      );
     };
   }, []);
 
-  const saveConsent = async (consentState: {
-    essential: boolean;
-    analytics: boolean;
-    marketing: boolean;
-    preferences: boolean;
-  }) => {
+  /* Native accessible modal */
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (
+      hasMounted &&
+      isModalOpen &&
+      !isAdminRoute &&
+      dialog &&
+      !dialog.open
+    ) {
+      dialog.showModal();
+    }
+
+    return () => {
+      if (dialog?.open) {
+        dialog.close();
+      }
+    };
+  }, [hasMounted, isModalOpen, isAdminRoute]);
+
+  /* Save consent */
+
+  const saveConsent = async (consentState: ConsentState) => {
     const clientId = getOrCreateClientId();
+
     const payload = {
       clientId,
       ...consentState,
     };
 
-    // 1. Save to localStorage immediately
-    localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(payload));
+    localStorage.setItem(
+      CONSENT_STORAGE_KEY,
+      JSON.stringify(payload)
+    );
+
+    setHasConsent(true);
     setIsBannerVisible(false);
     setIsModalOpen(false);
 
-    // 2. Sync to Backend Database
+    /* Notify other website components */
+
+    window.dispatchEvent(
+      new CustomEvent("cookie-consent-updated", {
+        detail: payload,
+      })
+    );
+
+    /* Sync with backend */
+
     try {
-      await fetch("/api/cookie-consent", {
+      const response = await fetch("/api/cookie-consent", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(payload),
       });
-    } catch (err) {
-      console.error("Failed to sync cookie consent to backend:", err);
+
+      if (!response.ok) {
+        throw new Error(`Consent sync failed: ${response.status}`);
+      }
+    } catch (error) {
+      console.error(
+        "Failed to sync cookie consent:",
+        error
+      );
     }
   };
 
@@ -115,7 +263,8 @@ export function CookieConsent() {
     setAnalytics(true);
     setMarketing(true);
     setPreferences(true);
-    saveConsent({
+
+    void saveConsent({
       essential: true,
       analytics: true,
       marketing: true,
@@ -123,11 +272,12 @@ export function CookieConsent() {
     });
   };
 
-  const handleEssentialOnly = () => {
+  const handleRejectAll = () => {
     setAnalytics(false);
     setMarketing(false);
     setPreferences(false);
-    saveConsent({
+
+    void saveConsent({
       essential: true,
       analytics: false,
       marketing: false,
@@ -136,7 +286,7 @@ export function CookieConsent() {
   };
 
   const handleSaveCustom = () => {
-    saveConsent({
+    void saveConsent({
       essential: true,
       analytics,
       marketing,
@@ -144,162 +294,236 @@ export function CookieConsent() {
     });
   };
 
-  if (!hasMounted || pathname?.startsWith("/admin")) return null;
+  const handleOpenModal = () => {
+    setIsBannerVisible(false);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+
+    if (!hasConsent) {
+      setAnalytics(false);
+      setMarketing(false);
+      setPreferences(false);
+      setIsBannerVisible(true);
+    }
+  };
+
+  if (!hasMounted || isAdminRoute) return null;
 
   return (
     <>
-      {/* 1. Floating Cookie Consent Banner */}
+      {/* Cookie consent banner */}
+
       {isBannerVisible && !isModalOpen && (
         <aside
           className={styles.bannerOverlay}
           role="region"
-          aria-label="Cookie consent banner"
+          aria-label="Cookie consent"
         >
           <div className={styles.bannerCard}>
+            {/* Background cookie watermark */}
+
+            <div className={styles.cookieWatermark}>
+              <CookieIcon />
+            </div>
+
             <div className={styles.bannerHeader}>
-              <div className={styles.cookieIcon} aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="20" height="20">
-                  <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />
-                  <path d="M8.5 8.5v.01" />
-                  <path d="M16 15.5v.01" />
-                  <path d="M12 12v.01" />
-                  <path d="M11 17v.01" />
-                  <path d="M7 14v.01" />
-                </svg>
-              </div>
-              <div>
-                <h3 className={styles.bannerTitle}>We Value Your Privacy</h3>
-                <p className={styles.bannerDesc}>
-                  We use cookies to improve your browsing experience across our planned residential townships, analyze site traffic, and deliver relevant architectural updates. Read our{" "}
-                  <Link href="/privacy-policy" className={styles.privacyLink}>
-                    Privacy Policy
-                  </Link>{" "}
-                  to learn more.
-                </p>
-              </div>
+              <h3 className={styles.bannerTitle}>
+                We value your privacy
+              </h3>
+
+              <p className={styles.bannerDesc}>
+                We use cookies to enhance your browsing
+                experience, analyze website traffic and
+                personalize ads. By clicking &quot;Accept
+                All&quot;, you agree to our cookie use.{" "}
+                <Link
+                  href="/privacy-policy"
+                  className={styles.privacyLink}
+                >
+                  Privacy Policy
+                </Link>
+              </p>
             </div>
 
             <div className={styles.bannerActions}>
               <button
                 type="button"
-                className={styles.btnAccept}
-                onClick={handleAcceptAll}
+                className={styles.btnCustomize}
+                onClick={handleOpenModal}
               >
-                Accept All Cookies
+                Customize
               </button>
+
               <button
                 type="button"
                 className={styles.btnEssential}
-                onClick={handleEssentialOnly}
+                onClick={handleRejectAll}
               >
-                Essential Only
+                Reject All
               </button>
+
               <button
                 type="button"
-                className={styles.btnCustomize}
-                onClick={() => setIsModalOpen(true)}
+                className={styles.btnAccept}
+                onClick={handleAcceptAll}
               >
-                Customize Preferences
+                Accept All
               </button>
             </div>
           </div>
         </aside>
       )}
 
-      {/* 2. Granular Cookie Preferences Modal */}
+      {/* Cookie preferences modal */}
+
       {isModalOpen && (
-        <div
-          className={styles.modalBackdrop}
-          onClick={() => setIsModalOpen(false)}
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          ref={dialogRef}
+          className={styles.modalContent}
           aria-labelledby="cookie-preferences-title"
+          onCancel={(e) => {
+            e.preventDefault();
+            handleCloseModal();
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              handleCloseModal();
+            }
+          }}
         >
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+          <div className={styles.modalInner}>
             <div className={styles.modalHeader}>
-              <h2 id="cookie-preferences-title" className={styles.modalTitle}>
-                Cookie Preferences
-              </h2>
+              <div className={styles.cookieWatermark}>
+                <CookieIcon />
+              </div>
+
               <button
                 type="button"
                 className={styles.modalCloseBtn}
-                onClick={() => setIsModalOpen(false)}
-                aria-label="Close preferences"
+                onClick={handleCloseModal}
+                aria-label="Close cookie preferences"
               >
-                ✕
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
               </button>
+
+              <h2
+                id="cookie-preferences-title"
+                className={styles.modalTitle}
+              >
+                Cookie preferences
+              </h2>
+
+              <p className={styles.modalDesc}>
+                Choose which cookies you want to allow.
+                You can update your preferences at any
+                time.{" "}
+                <Link
+                  href="/privacy-policy"
+                  className={styles.privacyLink}
+                  onClick={handleCloseModal}
+                >
+                  Privacy Policy
+                </Link>
+              </p>
             </div>
 
             <div className={styles.modalBody}>
-              <p style={{ fontSize: "0.85rem", color: "rgba(1,28,91,0.7)", margin: "0 0 0.5rem" }}>
-                Select which categories of cookies you wish to allow. Strictly necessary cookies cannot be disabled as they are required for basic site security and form functionality.
-              </p>
+              {/* Essential cookies */}
 
-              {/* Category 1: Essential */}
               <div className={styles.categoryCard}>
                 <div className={styles.categoryTop}>
-                  <span className={styles.categoryTitle}>Strictly Necessary Cookies</span>
-                  <span className={styles.alwaysActiveBadge}>Always Active</span>
+                  <h3 className={styles.categoryTitle}>
+                    Strictly necessary
+                  </h3>
+
+                  <span className={styles.alwaysActiveBadge}>
+                    Always active
+                  </span>
                 </div>
+
                 <p className={styles.categoryDesc}>
-                  Required for site navigation, security verification, lead registration forms, and core architectural portal features.
+                  Required for website navigation, security
+                  and essential functionality. These cookies
+                  cannot be disabled.
                 </p>
               </div>
 
-              {/* Category 2: Analytics & Performance */}
+              {/* Analytics cookies */}
+
               <div className={styles.categoryCard}>
                 <div className={styles.categoryTop}>
-                  <span className={styles.categoryTitle}>Performance & Analytics</span>
-                  <label className={styles.switch}>
-                    <input
-                      type="checkbox"
-                      checked={analytics}
-                      onChange={(e) => setAnalytics(e.target.checked)}
-                      aria-label="Toggle Performance & Analytics cookies"
-                    />
-                    <span className={styles.slider} />
-                  </label>
+                  <h3 className={styles.categoryTitle}>
+                    Analytics
+                  </h3>
+
+                  <CookieSwitch
+                    checked={analytics}
+                    onChange={setAnalytics}
+                    label="Allow analytics cookies"
+                  />
                 </div>
+
                 <p className={styles.categoryDesc}>
-                  Allows us to measure visitor traffic, Core Web Vitals, and popular residence model views so we can continuously improve user experience.
+                  Helps us understand how visitors use our
+                  website and improve its performance and
+                  browsing experience.
                 </p>
               </div>
 
-              {/* Category 3: Personalization */}
+              {/* Personalization cookies */}
+
               <div className={styles.categoryCard}>
                 <div className={styles.categoryTop}>
-                  <span className={styles.categoryTitle}>Preferences & Personalization</span>
-                  <label className={styles.switch}>
-                    <input
-                      type="checkbox"
-                      checked={preferences}
-                      onChange={(e) => setPreferences(e.target.checked)}
-                      aria-label="Toggle Preferences cookies"
-                    />
-                    <span className={styles.slider} />
-                  </label>
+                  <h3 className={styles.categoryTitle}>
+                    Preferences
+                  </h3>
+
+                  <CookieSwitch
+                    checked={preferences}
+                    onChange={setPreferences}
+                    label="Allow preference cookies"
+                  />
                 </div>
+
                 <p className={styles.categoryDesc}>
-                  Remembers your preferred township location (e.g. Birtamode or Birgunj), budget selections, and previously viewed floor plans.
+                  Remembers your preferred locations,
+                  budget selections and previously viewed
+                  bungalow models.
                 </p>
               </div>
 
-              {/* Category 4: Marketing */}
+              {/* Marketing cookies */}
+
               <div className={styles.categoryCard}>
                 <div className={styles.categoryTop}>
-                  <span className={styles.categoryTitle}>Marketing & Communications</span>
-                  <label className={styles.switch}>
-                    <input
-                      type="checkbox"
-                      checked={marketing}
-                      onChange={(e) => setMarketing(e.target.checked)}
-                      aria-label="Toggle Marketing cookies"
-                    />
-                    <span className={styles.slider} />
-                  </label>
+                  <h3 className={styles.categoryTitle}>
+                    Marketing
+                  </h3>
+
+                  <CookieSwitch
+                    checked={marketing}
+                    onChange={setMarketing}
+                    label="Allow marketing cookies"
+                  />
                 </div>
+
                 <p className={styles.categoryDesc}>
-                  Used to deliver tailored updates about township construction phases, housing expo invitations, and upcoming bungalow launches.
+                  Allows us to provide relevant property
+                  offers, personalized advertisements
+                  and upcoming project updates.
                 </p>
               </div>
             </div>
@@ -308,20 +532,29 @@ export function CookieConsent() {
               <button
                 type="button"
                 className={styles.btnEssential}
-                onClick={handleEssentialOnly}
+                onClick={handleRejectAll}
               >
-                Reject All Non-Essential
+                Reject All
               </button>
+
               <button
                 type="button"
-                className={styles.btnSave}
+                className={styles.btnCustomize}
                 onClick={handleSaveCustom}
               >
                 Save Preferences
               </button>
+
+              <button
+                type="button"
+                className={styles.btnAccept}
+                onClick={handleAcceptAll}
+              >
+                Accept All
+              </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );
