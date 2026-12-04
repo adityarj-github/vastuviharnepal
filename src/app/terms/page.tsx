@@ -29,7 +29,7 @@ export default function TermsPage() {
             <header className={styles.header}>
               <h1 className={styles.title}>Terms &amp; Conditions</h1>
               <p className={styles.subtitle}>
-                Welcome to vastuviharnepal.netlify.app. By accessing or using this website, you agree to comply with and be bound by the following Terms &amp; Conditions. If you do not agree, please do not use the website.
+                Welcome to vastuviharnepal.com By accessing or using this website, you agree to comply with and be bound by the following Terms &amp; Conditions. If you do not agree, please do not use the website.
               </p>
             </header>
 
