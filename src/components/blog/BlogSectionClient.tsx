@@ -17,7 +17,7 @@ export function BlogSectionClient({ posts }: BlogSectionClientProps) {
         {/* Header Row */}
         <div className={styles.header}>
           <div className={styles.headerCol}>
-            <span className={styles.eyebrow}>Insights &amp; Editorial</span>
+            {/* <span className={styles.eyebrow}>Insights &amp; Editorial</span> */}
             <h2 id="home-blog-heading" className={styles.heading}>
               <span className={styles.headingLine}>Stories of Engineering,</span>
               <span className={styles.headingLine}>Architecture &amp; Living</span>

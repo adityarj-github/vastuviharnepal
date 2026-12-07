@@ -27,10 +27,10 @@ export function BlogPageClient({ allPosts, categories }: BlogPageClientProps) {
           {/* Header & Filter Bar (Matches ModelsGrid) */}
           <div className={styles.header}>
             <div className={styles.headerLeft}>
-              <div className={styles.eyebrowWrap}>
+              {/* <div className={styles.eyebrowWrap}>
                 <span className={styles.dot} />
                 <span>Editorial &amp; Insights</span>
-              </div>
+              </div> */}
 
               <h2 id="blog-heading" className={styles.heading}>
                 Explore Articles ({filteredPosts.length})
