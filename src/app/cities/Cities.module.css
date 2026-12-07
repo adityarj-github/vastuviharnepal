@@ -1,0 +1,154 @@
+.content {
+  --container-max: 1280px;
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+
+.heading {
+  color: var(--color-primary-dark);
+  font-family: var(--font-involve), sans-serif;
+  font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+.description {
+  max-width: 68ch;
+  margin-top: 0.85rem;
+  line-height: 1.65;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 2rem);
+  margin-top: clamp(1.5rem, 4vw, 2.75rem);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #e5e5e5;
+  border-radius: 20px;
+  background: #f9f9f9;
+  color: var(--color-primary-dark);
+  text-decoration: none;
+}
+
+.card h3 {
+  font-family: var(--font-involve), sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 650;
+}
+
+.location,
+.address {
+  color: #49566a;
+}
+
+.location {
+  font-size: 0.9rem;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  font-weight: 600;
+}
+
+.cityLayout {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  gap: clamp(2rem, 4vw, 3.5rem);
+}
+
+.details {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.details dt,
+.contactRow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.detailIcon {
+  align-self: flex-start;
+  flex: 0 0 auto;
+  width: 1em;
+  height: 1em;
+  margin-top: 0.25em;
+  color: var(--color-primary-dark);
+}
+
+.details dt {
+  margin-bottom: 0.35rem;
+  color: var(--color-primary-dark);
+  font-weight: 650;
+}
+
+.details dd {
+  margin: 0;
+}
+
+.contacts {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.contactPhones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem clamp(0.45rem, 1vw, 0.75rem);
+}
+
+.contactPhones a {
+  white-space: nowrap;
+}
+
+.contacts a {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.heading.planHeading {
+  font-size: 1.3rem;
+}
+
+.planImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-block: 1rem;
+}
+
+@media (min-width: 900px) {
+  .cityLayout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 380px) {
+  .contactPhones {
+    font-size: 0.9rem;
+  }
+}

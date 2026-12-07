@@ -10,6 +10,7 @@ import { ActionButton } from "@/components/buttons";
 import { navigationData } from "@/data/navigation";
 import { FinancePartners } from "@/components/common/FinancePartners";
 import { priceListData } from "@/data/priceList";
+import { FAQSection } from "./FAQSection";
 import styles from "./PriceListHome.module.css";
 
 export interface PriceListBranchItem {
@@ -580,36 +581,11 @@ export function PriceListHome({ branches }: PriceListHomeProps = {}) {
         </section>
       </div>
 
-      {/* 6. Frequently Asked Questions (Clean Minimal Lines) */}
-      <div className={styles.faqSectionWrap}>
-        <section className={styles.faqSection} aria-labelledby="faqs-heading">
-          <div className={styles.sectionHeader}>
-            <div className={styles.headerRow}>
-              <h2 id="faqs-heading" className={styles.heading}>
-                Frequently Asked Questions
-              </h2>
-              <p className={styles.description}>
-                Answers to key questions regarding pricing transparency, bank loan
-                approvals, and booking security.
-              </p>
-            </div>
-          </div>
-
-          <div className={styles.faqsList}>
-            {faqs.map((faq) => (
-              <details key={faq.question} className={styles.faqItem} name="price-faq" data-motion-accordion>
-                <summary className={styles.faqSummary}>
-                  <span className={styles.faqQuestion}>{faq.question}</span>
-                  <span className={styles.faqToggleIcon} aria-hidden="true" />
-                </summary>
-                <div className={styles.faqAnswer}>
-                  <p>{faq.answer}</p>
-                </div>
-              </details>
-            ))}
-          </div>
-        </section>
-      </div>
+      <FAQSection
+        id="faqs"
+        description="Answers to key questions regarding pricing transparency, bank loan approvals, and booking security."
+        items={faqs}
+      />
     </div>
   );
 }

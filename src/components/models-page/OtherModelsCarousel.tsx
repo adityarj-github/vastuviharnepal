@@ -3,7 +3,7 @@
 import TiltedCard from "@/components/animation/TiltedCard";
 
 import { motionInterval, motionScrollBehavior } from "@/components/animation/motionPreference";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useId, useRef, useState, useCallback } from "react";
 import { ModelCardImage } from "./ModelCardImage";
 import Link from "next/link";
 import { projectsList, type ProjectItem } from "@/data/projects";
@@ -11,28 +11,35 @@ import styles from "./OtherModelsCarousel.module.css";
 
 interface OtherModelsCarouselProps {
   currentSlug?: string;
+  projects?: ProjectItem[];
+  citySlug?: string;
   title?: string;
   subtitle?: string;
 }
 
 export function OtherModelsCarousel({
   currentSlug,
+  projects = projectsList,
+  citySlug,
   title = "Other Models to Explore",
   subtitle = "Discover alternative layout plans, duplex bungalows, and customizable spaces across Nepal.",
 }: OtherModelsCarouselProps) {
+  const headingId = useId();
+  const trackId = useId();
   const trackRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
 
   // Filter out the current model if a slug is provided
   const relevantProjects = currentSlug
-    ? projectsList.filter((p) => p.slug !== currentSlug)
-    : projectsList;
+    ? projects.filter((p) => p.slug !== currentSlug)
+    : projects;
 
   const scrollNext = useCallback(() => {
     const el = trackRef.current;
     if (!el) return;
     const card = el.firstElementChild as HTMLElement | null;
-    const scrollAmount = card ? card.offsetWidth + 24 : 340;
+    const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
+    const scrollAmount = card ? card.offsetWidth + gap : el.clientWidth;
 
     if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 15) {
       el.scrollTo({ left: 0, behavior: motionScrollBehavior() });
@@ -45,7 +52,8 @@ export function OtherModelsCarousel({
     const el = trackRef.current;
     if (!el) return;
     const card = el.firstElementChild as HTMLElement | null;
-    const scrollAmount = card ? card.offsetWidth + 24 : 340;
+    const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
+    const scrollAmount = card ? card.offsetWidth + gap : el.clientWidth;
 
     if (el.scrollLeft <= 15) {
       el.scrollTo({ left: el.scrollWidth, behavior: motionScrollBehavior() });
@@ -56,15 +64,15 @@ export function OtherModelsCarousel({
 
   // Autoscroll interval
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || citySlug) return;
 
     return motionInterval(scrollNext, 3800);
-  }, [isPaused, scrollNext]);
+  }, [citySlug, isPaused, scrollNext]);
 
   return (
     <section
       className={styles.section}
-      aria-labelledby="other-models-heading"
+      aria-labelledby={headingId}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={() => setIsPaused(true)}
@@ -72,13 +80,15 @@ export function OtherModelsCarousel({
     >
       <div className={styles.header}>
         <div className={styles.headerLeft}>
-          <div className={styles.eyebrowWrap}>
-            <span>Residence Collection</span>
-          </div>
-          <h2 id="other-models-heading" className={styles.heading}>
+          {!citySlug && (
+            <div className={styles.eyebrowWrap}>
+              <span>Residence Collection</span>
+            </div>
+          )}
+          <h2 id={headingId} className={styles.heading} data-site-reveal={citySlug ? "text" : undefined}>
             {title}
           </h2>
-          {subtitle && <p className={styles.subheading}>{subtitle}</p>}
+          {subtitle && <p className={styles.subheading} data-site-reveal={citySlug ? "text" : undefined}>{subtitle}</p>}
         </div>
 
         {/* Carousel Navigation Buttons */}
@@ -87,6 +97,7 @@ export function OtherModelsCarousel({
             type="button"
             className={styles.navBtn}
             onClick={scrollPrev}
+            aria-controls={trackId}
             aria-label="Previous model"
           >
             <svg
@@ -108,6 +119,7 @@ export function OtherModelsCarousel({
             type="button"
             className={styles.navBtn}
             onClick={scrollNext}
+            aria-controls={trackId}
             aria-label="Next model"
           >
             <svg
@@ -129,28 +141,33 @@ export function OtherModelsCarousel({
 
       {/* Horizontal Scroll Track */}
       <div className={styles.trackContainer}>
-        <div ref={trackRef} className={styles.track} role="region" aria-label="Other bungalow models carousel">
+        <div id={trackId} ref={trackRef} className={styles.track}>
           {relevantProjects.map((item) => {
             const modelType = item.modelTypes[0];
-            const badge = modelType?.modelName ?? "Bungalow";
             const thumbnail = item.gallery[0] ?? "/simplex/model-simplex-wide.webp";
-
-            const areaStat = modelType?.stats.find((s) =>
-              /builtup/i.test(s.label)
-            );
-            const bedsStat = modelType?.stats.find((s) =>
-              /bedroom/i.test(s.label)
-            );
-            const floorsStat = modelType?.stats.find((s) =>
-              /floor/i.test(s.label)
-            );
+            const planRows = citySlug ? item.masterplan?.[citySlug] : undefined;
+            const plan = planRows?.[0];
+            const bedrooms = modelType?.stats.find((stat) => stat.label === "Bedrooms")?.value;
+            const badge = plan
+              ? [bedrooms && `${bedrooms} BHK`, plan.floors].filter(Boolean).join(" · ")
+              : modelType?.modelName ?? "Bungalow";
+            let modelDetails = item.price ?? "Pricing on Request";
+            if (planRows?.length) {
+              const count = planRows.reduce((total, row) => total + row.count, 0);
+              const areas = planRows.map((row) => row.builtUpArea);
+              const min = Math.min(...areas);
+              const max = Math.max(...areas);
+              const builtUpArea = min === max
+                ? min.toLocaleString("en-US")
+                : `${min.toLocaleString("en-US")}–${max.toLocaleString("en-US")}`;
+              modelDetails = `${count} planned · ${builtUpArea} sq ft built-up`;
+            }
 
             return (
               <div key={item.slug} className={styles.card}>
                 <Link
                   href={`/models/${item.slug}`}
                   className={styles.cardLink}
-                  aria-label={`View ${item.name}`}
                 >
                   <TiltedCard
                     containerWidth="100%"
@@ -172,7 +189,7 @@ export function OtherModelsCarousel({
                           <div className={styles.info}>
                             <h3 className={styles.title}>{item.name}</h3>
                             <span className={styles.price}>
-                              {item.price ?? "Pricing on Request"}
+                              {modelDetails}
                             </span>
                           </div>
 

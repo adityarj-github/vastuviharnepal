@@ -109,6 +109,11 @@ function runMotion(completed: WeakSet<Element>) {
       frames = [{ scale: "0 1" }, { scale: "1 1" }];
     } else if (variant === "quiet") {
       frames = [{ opacity: 0.78 }, { opacity: 1 }];
+    } else if (variant === "text") {
+      frames = [
+        { opacity: 0, translate: "0 0.55em", clipPath: "inset(-0.15em -0.15em 100% -0.15em)" },
+        { opacity: 1, translate: "0 0", clipPath: "inset(-0.15em)" },
+      ];
     } else {
       const distance = variant === "group" ? 18 : admin ? 4 : 12;
       frames = [
@@ -118,7 +123,7 @@ function runMotion(completed: WeakSet<Element>) {
     }
     const animation = element.animate(frames, {
       id: "site-entry",
-      duration: variant === "line" ? 760 : variant === "quiet" ? 360 : admin ? 240 : 460,
+      duration: variant === "text" ? 750 : variant === "line" ? 760 : variant === "quiet" ? 360 : admin ? 240 : 460,
       delay: (index % 4) * 35,
       easing: "cubic-bezier(.22,1,.36,1)",
       fill: "backwards",

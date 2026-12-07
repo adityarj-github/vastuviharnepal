@@ -8,6 +8,10 @@ import styles from "./ModelLeadSection.module.css";
 
 interface ModelLeadSectionProps {
   currentModel?: ProjectItem;
+  city?: {
+    name: string;
+    contacts: { email: string; phones: string[] };
+  };
 }
 
 const PURPOSE_OPTIONS = [
@@ -54,9 +58,11 @@ function EmailIcon() {
   );
 }
 
-export function ModelLeadSection({ currentModel }: ModelLeadSectionProps) {
+export function ModelLeadSection({ currentModel, city }: ModelLeadSectionProps) {
   // Store selected residence in background (not shown in UI)
-  const residenceName = currentModel?.name ?? "General Inquiry";
+  const residenceName = currentModel?.name ?? city?.name ?? "General Inquiry";
+  const contactPhone = city?.contacts.phones[0]?.replace(/\s/g, "") ?? "+9779705191815";
+  const contactEmail = city?.contacts.email ?? "info@vastuvihar.org";
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -67,6 +73,7 @@ export function ModelLeadSection({ currentModel }: ModelLeadSectionProps) {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [consent, setConsent] = useState(false);
   const [consentError, setConsentError] = useState(false);
+  const [submissionError, setSubmissionError] = useState(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -105,13 +112,15 @@ export function ModelLeadSection({ currentModel }: ModelLeadSectionProps) {
 
     try {
       setIsSubmitting(true);
+      setSubmissionError(false);
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           fullName: fullName.trim(),
           phone: phone.trim(),
-          source: "Model Inquiry",
+          source: city ? "City Inquiry" : "Model Inquiry",
+          locationPref: city?.name,
           residenceName,
           budget,
           purpose,
@@ -119,12 +128,13 @@ export function ModelLeadSection({ currentModel }: ModelLeadSectionProps) {
       });
 
       if (!res.ok) {
-        console.error("Failed to submit model inquiry");
+        setSubmissionError(true);
+        return;
       }
       setIsSubmitted(true);
     } catch (err) {
       console.error("Error submitting lead:", err);
-      setIsSubmitted(true);
+      setSubmissionError(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -144,10 +154,10 @@ export function ModelLeadSection({ currentModel }: ModelLeadSectionProps) {
     <section className={styles.section} aria-labelledby="lead-form-heading">
       <div className={styles.wrapper}>
         <div className={styles.header}>
-          <h2 id="lead-form-heading" className={styles.heading}>
-            Inquire About This Residence
+          <h2 id="lead-form-heading" className={styles.heading} data-site-reveal={city ? "text" : undefined}>
+            {city ? `Enquire About ${city.name}` : "Inquire About This Residence"}
           </h2>
-          <p className={styles.subheading}>
+          <p className={styles.subheading} data-site-reveal={city ? "text" : undefined}>
             Leave your contact details and our team will get in touch with you shortly.
           </p>
         </div>
@@ -329,6 +339,12 @@ export function ModelLeadSection({ currentModel }: ModelLeadSectionProps) {
               )}
             </div>
 
+            {submissionError && (
+              <p className={styles.consentError} role="alert">
+                Your enquiry could not be submitted. Please try again.
+              </p>
+            )}
+
             {/* Actions row: ActionButton + Round Email + Round Call */}
             <div className={styles.actionsRow}>
               <ActionButton
@@ -338,13 +354,13 @@ export function ModelLeadSection({ currentModel }: ModelLeadSectionProps) {
               />
 
               <IconButton
-                href="mailto:info@vastuvihar.org"
+                href={`mailto:${contactEmail}`}
                 ariaLabel="Email Vastu Vihar Nepal"
                 icon={<EmailIcon />}
               />
 
               <IconButton
-                href="tel:+9779705191815"
+                href={`tel:${contactPhone}`}
                 ariaLabel="Call Vastu Vihar Nepal"
                 icon={<PhoneIcon />}
               />

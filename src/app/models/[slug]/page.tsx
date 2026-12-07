@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { projectsData, projectsList } from "@/data/projects";
+import { projectsData } from "@/data/projects";
 import { PageHero } from "@/components/common/PageHero";
-import { FinancePartners } from "@/components/common/FinancePartners";
 import { ModelDetailClient } from "./ModelDetailClient";
 
 interface ModelPageProps {
@@ -10,9 +9,7 @@ interface ModelPageProps {
 }
 
 export function generateStaticParams() {
-  return projectsList.map((p) => ({
-    slug: p.slug,
-  }));
+  return Object.keys(projectsData).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({

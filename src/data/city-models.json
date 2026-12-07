@@ -1,0 +1,19 @@
+{
+  "birtamode": [
+    "sagarmatha-bungalow",
+    "suryodaya-bungalow",
+    "small-suryodaya-bungalow",
+    "kanchanjunga-bungalow",
+    "bagmati-bungalow",
+    "pashupati-bungalow",
+    "simplex-bungalow"
+  ],
+  "birgunj": [
+    "kanchanjunga-bungalow",
+    "pashupati-bungalow",
+    "simplex-bungalow",
+    "bagmati-bungalow",
+    "suryodaya-bungalow",
+    "small-suryodaya-bungalow"
+  ]
+}

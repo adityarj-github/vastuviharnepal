@@ -1,0 +1,49 @@
+[
+  {
+    "slug": "birtamode",
+    "name": "Birtamode",
+    "state": "Koshi Province",
+    "phase": "Phase 1",
+    "location": "Charpani, near Heaven’s Water Park, Birtamode, Jhapa",
+    "description": [
+      "Vastu Vihar Birtamode Phase 1 is a planned bungalow township in Charpani, Jhapa, near Heaven’s Water Park. The masterplan shows two parks, a swimming pool, a temple, an open platform and internal roads serving the home plots.",
+      "Compare single-storey Simplex homes and multi-storey bungalow models such as Pashupati, Kanchanjunga, Bagmati, Suryoday and Sagarmatha. The model listings below show planned plot counts and built-up areas from the Birtamode masterplan."
+    ],
+    "contacts": {
+      "phones": [
+        "+977 97051 91815",
+        "+977 97080 91332"
+      ],
+      "email": "info@vastuvihar.org"
+    },
+    "masterPlan": {
+      "src": "/masterplan/biratmode/p1.webp",
+      "width": 5600,
+      "height": 3956
+    },
+    "metaDescription": "Explore the Vastu Vihar Birtamode Phase 1 bungalow township in Charpani, Jhapa. See the masterplan, bungalow models and site contact details."
+  },
+  {
+    "slug": "birgunj",
+    "name": "Birgunj",
+    "state": "Madhesh Province",
+    "phase": "Phase 1",
+    "location": "Lukahi Mai, Laxmanwa, Birgunj, Nepal",
+    "description": [
+      "Vastu Vihar Birgunj Phase 1 is a proposed bungalow township in Lukahi Mai, Laxmanwa, Birgunj. The masterplan shows a park, a swimming pool, a temple and a cricket turf, with internal roads connecting bungalow plots to a planned entrance from the main road.",
+      "Explore single-storey Simplex homes and multi-storey models including Pashupati, Kanchanjunga, Bagmati and both Suryoday layouts. Use the model listings below to compare planned plot counts and built-up areas from the Birgunj masterplan."
+    ],
+    "contacts": {
+      "phones": [
+        "+977 98025 91815"
+      ],
+      "email": "info@vastuvihar.org"
+    },
+    "masterPlan": {
+      "src": "/masterplan/birgunj/p1.webp",
+      "width": 5600,
+      "height": 3956
+    },
+    "metaDescription": "Explore the Vastu Vihar Birgunj Phase 1 bungalow township in Laxmanwa, Parsa. See the proposed masterplan, bungalow models and site contact details."
+  }
+]
