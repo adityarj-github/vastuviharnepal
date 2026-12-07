@@ -4,7 +4,7 @@ export interface FooterLink {
 }
 
 export interface FooterSocialLink {
-  platform: "facebook" | "instagram" | "youtube" | "linkedin";
+  platform: "facebook" | "instagram" | "tiktok" | "youtube" | "linkedin";
   label: string;
   href: string;
 }
@@ -41,10 +41,11 @@ export const footerData: FooterData = {
   tagline:
     "Thoughtfully planned bungalow communities and modern residences crafted for families across Nepal.",
   socialLinks: [
-    { platform: "facebook", label: "Facebook", href: "https://www.facebook.com/VastuViharOfficial/" },
-    { platform: "instagram", label: "Instagram", href: "https://www.instagram.com/vastuvihar_official" },
+    { platform: "facebook", label: "Facebook", href: "https://www.facebook.com/profile.php?id=61595194802360" },
+    { platform: "instagram", label: "Instagram", href: "https://www.instagram.com/vastuviharnepal_official" },
+    { platform: "tiktok", label: "TikTok", href: "https://tiktok.com/@vastuvihar_nepal" },
     { platform: "youtube", label: "YouTube", href: "https://www.youtube.com/@vastu_vihar" },
-    { platform: "linkedin", label: "LinkedIn", href: "https://linkedin.com/company/vastu-vihar-technoculture-building-centre-pvt-ltd" },
+    { platform: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/company/vastuviharnepal/" },
   ],
   linkSections: [
     {
