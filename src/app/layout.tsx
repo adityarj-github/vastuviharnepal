@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import { aboutData } from "@/data/about";
+import { siteOrigin } from "@/lib/site-url";
 import "./globals.css";
 import "./site-motion.css";
 import { SiteMotion } from "@/components/animation/SiteMotion";
@@ -42,7 +43,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://vastuviharnepal.netlify.app"),
+  metadataBase: new URL(siteOrigin),
   title: `${aboutData.brandName} | ${aboutData.heading}`,
   description: aboutData.description,
   icons: {
