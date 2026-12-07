@@ -94,11 +94,7 @@ export function EmployeeTrust() {
               <h2 id="employee-trust-heading" className={styles.heading}>
                 Trusted by
                 <br />
-                750+ Team
-                <br />
-                Members
-                <br />
-                Across India and Nepal
+                750+ Team Members
               </h2>
               <span className={styles.sparkle}>
                 <SparkleIcon />
