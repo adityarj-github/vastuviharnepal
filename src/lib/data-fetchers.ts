@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { galleryFolders, type GalleryFolder } from "@/data/gallery";
-import { blogPosts, getRecentPosts, type BlogPost, type BlogPreview } from "@/data/blog";
+import type { BlogPost, BlogPreview } from "@/data/blog";
 import type { JobOpening } from "@/data/career";
 
 /**
@@ -156,12 +156,11 @@ export async function getLiveBlogPosts(): Promise<BlogPost[]> {
         };
       });
     }
-    if (await prisma.blogPost.count() > 0) return [];
   } catch (err) {
-    console.error("Error fetching live blog posts, falling back to static data:", err);
+    console.error("Error fetching live blog posts:", err);
   }
 
-  return blogPosts;
+  return [];
 }
 
 export async function getHomeBlogPosts(): Promise<BlogPreview[]> {
@@ -176,12 +175,12 @@ export async function getHomeBlogPosts(): Promise<BlogPreview[]> {
       },
     });
 
-    if (posts.length > 0 || await prisma.blogPost.count() > 0) return posts;
+    return posts;
   } catch (error) {
     console.error("Could not load homepage articles:", error);
   }
 
-  return getRecentPosts(3);
+  return [];
 }
 
 /**
@@ -242,8 +241,7 @@ export async function getLiveBlogPost(slug: string): Promise<BlogPost | null> {
     console.error(`Error fetching live blog post "${slug}":`, err);
   }
 
-  const staticPost = blogPosts.find((p) => p.slug === slug);
-  return staticPost || null;
+  return null;
 }
 
 /**
